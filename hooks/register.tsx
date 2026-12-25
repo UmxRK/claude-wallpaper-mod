@@ -93,18 +93,9 @@ export const register: Register = on => {
   on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
     const { launcher } = (await readPrefs($)).appearance
     if (e.surface !== 'desktop' || launcher === 'hidden' || !(await readView($)).hasClients) return next(e)
-    const { Box, Client } = $.ui.resolve(e)
-    const { floatColumns, floatRows, maxColumns } = e.props
-    const isCompact = floatColumns < 90
-    const button = <Client key="launcher" module="./launcher.tsx" props={{ isCompact }} />
-    if (launcher === 'prompt') return maxColumns < 4 ? next(e) : button
-    if (floatRows < 4) return next(e)
-    // The cell takes no room; the button floats from it to the pane's top right corner.
-    return (
-      <Box width={0}>
-        <Box position="absolute" anchor="above" bottom={floatRows - 3} right={1 - maxColumns}>{button}</Box>
-      </Box>
-    )
+    const { Client } = $.ui.resolve(e)
+    const { maxColumns } = e.props
+    return maxColumns < 6 ? next(e) : <Client key="launcher" module="./launcher.tsx" props={{ isCompact: maxColumns < 17 }} />
   })
 
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {

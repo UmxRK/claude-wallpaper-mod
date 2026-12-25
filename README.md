@@ -26,7 +26,7 @@ The mod uses Claude Code's supported mod API and changes nothing in the app itse
 
 ## Use
 
-Press **◢◣ Wallpaper** at the top right of the chat, or type a command:
+Press **◢◣ Wallpaper** beside the message box, or type a command:
 
 | Command | What it does |
 | --- | --- |
@@ -38,7 +38,7 @@ Press **◢◣ Wallpaper** at the top right of the chat, or type a command:
 - **Sidebar.** Add your own, a live preview of the current wallpaper, its settings, and your favourites and recent ones.
 - **Library.** Sections, search, sorting, favourites, previews, and each picture's artist, source and licence.
 - **Settings for each wallpaper.** Look (opacity, brightness, contrast, glow, a quiet centre behind the text), colour, characters (style, density, detail, resolution), layout, and motion. Reset a group or everything.
-- **Appearance.** Frosted glass, blur, panel opacity and tint, sidebar background, light or dark, animation, and where the button sits.
+- **Appearance.** Frosted glass, blur, panel opacity and tint, sidebar background, light or dark, animation, and whether the button shows.
 
 Everything you set is kept across restarts and shared by your sessions.
 
@@ -54,7 +54,7 @@ Conversion runs on the machine the session runs on, and nothing is uploaded. A c
 
 ## Limits
 
-- **The button is not in the app's title-bar toolbar.** The mod API has no slot there, so it floats at the top right of the chat pane, the closest place it offers.
+- **The button is not in the app's title-bar toolbar.** The mod API has no slot there, and lets nothing float higher than 14 rows above the message box, so the button stands to the right of that box. A window too narrow to leave room there shows no button; `/wallpaper` always works.
 - **Cloud sessions run no live elements.** There the button stands just above the message box, and settings use − and + instead of sliders. Settings and imported wallpapers last as long as that session's machine.
 - **The app draws the frames.** It owns the opening animation of the sidebar and the exact size of the library window.
 - Wallpapers show in the desktop and mobile apps. In the terminal and VS Code the sidebar and settings work, but nothing is drawn behind the chat.

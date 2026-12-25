@@ -31,7 +31,7 @@ export type Appearance = {
   scheme: 'auto' | 'dark' | 'light'
   motion: 'full' | 'gentle' | 'off'
   isFading: boolean
-  launcher: 'top' | 'prompt' | 'hidden'
+  launcher: 'prompt' | 'hidden'
 }
 
 /** One entry of library/catalogue.json. */

@@ -377,7 +377,7 @@ test('the button opens the sidebar and closes it again', async ($, on) => {
   await start($)
   const beside = {
     plugin: 'wallpaper', component: 'BesidePrompt', requestId: 'beside', surface: 'desktop',
-    props: { maxColumns: 12, floatRows: 40, floatColumns: 120, isWorking: false, view: {} },
+    props: { maxColumns: 21, floatRows: 14, floatColumns: 140, isWorking: false, view: {} },
   } as const
   const ui = await $.ui.mount(beside)
   await ui.pointer({ type: 'down', x: 2, y: 1, button: 'left' })

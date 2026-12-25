@@ -38,7 +38,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   scheme: 'auto',
   motion: 'full',
   isFading: true,
-  launcher: 'top',
+  launcher: 'prompt',
 }
 
 const percent = (label: string, min = 0, max = 100, step = 5): Range => ({ label, min, max, step, unit: '%' })
@@ -107,7 +107,6 @@ export const APPEARANCE_CHOICES = {
     { value: 'off', label: 'Off' },
   ],
   launcher: [
-    { value: 'top', label: 'Top right of the chat' },
     { value: 'prompt', label: 'Beside the message box' },
     { value: 'hidden', label: 'Hidden (use /wallpaper)' },
   ],
