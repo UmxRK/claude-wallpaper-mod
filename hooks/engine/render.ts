@@ -12,6 +12,8 @@ export type RenderOptions = {
   schemes: readonly Scheme[]
   /** Fade the art in, for a wallpaper that has just been applied. */
   isRevealed?: boolean
+  /** The chat's width in pixels, where the art has to stay inside it. */
+  chatWidth?: number
   isStill?: boolean
 }
 
@@ -317,10 +319,27 @@ function drawScheme(source: Source, scheme: Scheme, cols: number, rows: number, 
   const calm = s.calm / 100
   const veil = calm === 0 ? '' : `<defs><linearGradient id="${scheme}v">${[0, 0.28, 0.72, 1]
     .map((at, i) => `<stop offset="${at}" stop-color="${hex(ground)}" stop-opacity="${i === 0 || i === 3 ? 0 : calm}"/>`)
-    .join('')}</linearGradient></defs><rect width="100%" height="100%" fill="url(#${scheme}v)"/>`
+    .join('')}</linearGradient></defs><g class="z"><rect width="${o.chatWidth ?? '100%'}" height="100%" fill="url(#${scheme}v)"/></g>`
 
   const scope = scheme === 'dark' ? 'D' : 'L'
-  return `<g class="${scope}"><rect width="100%" height="100%" fill="${hex(ground)}"/><svg viewBox="0 0 ${width} ${height}" overflow="visible" opacity="${s.opacity / 100}">${wash(source, scheme, s, ground, width, height)}${inks(source, scheme, s, cols, rows, levels)}<g class="m">${art}</g></svg>${veil}</g>`
+  return `<g class="${scope}"><rect width="100%" height="100%" fill="${hex(ground)}"/><g class="z"><svg ${o.chatWidth === undefined ? '' : `width="${o.chatWidth}" y="4%" height="96%" `}viewBox="0 0 ${width} ${height}" overflow="visible" opacity="${s.opacity / 100}">${wash(source, scheme, s, ground, width, height)}${inks(source, scheme, s, cols, rows, levels)}<g class="m">${art}</g></svg></g>${veil}</g>`
+}
+
+/** Between them, the chat list's usual width and the least a panel on the right takes. */
+const LIST = 254
+const LIST_MOST = 300
+const BOTH_LEAST = 540
+
+/**
+ * Moves what has class `z`, drawn as wide as the chat, to where the chat is. The backdrop lies under the whole
+ * window, side panels too, and only the chat's width is known: what is left over
+ * is the chat list when it is as narrow as one, a panel on the right when it is
+ * wider, and both when it is wider still.
+ */
+export function chatCss(width: number | undefined): string {
+  if (width === undefined) return ''
+  const rest = `(100% - ${width}px)`
+  return `.z{transform:translateX(max(0px,min(${rest},(${LIST_MOST}px - ${rest}) * 999),min(${LIST}px,(${rest} - ${BOTH_LEAST}px) * 999)))}`
 }
 
 function motionCss(source: Source, o: RenderOptions): string {
@@ -357,7 +376,7 @@ export function renderSvg(original: Source, options: RenderOptions): string {
     const both = options.schemes.length > 1
       ? '.L{display:none}@media(prefers-color-scheme:light){.L{display:inline}.D{display:none}}'
       : ''
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><style>text{font:16.6px ${FONT};white-space:pre}${both}${motionCss(source, options)}</style>${parts.join('')}</svg>`
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><style>text{font:16.6px ${FONT};white-space:pre}${both}${chatCss(options.chatWidth)}${motionCss(source, options)}</style>${parts.join('')}</svg>`
     if (svg.length <= options.budget || cols <= 24) return svg
     // A busy clip keeps a readable grid by giving up frames first.
     if (options.settings.motion === 'play' && !options.isStill && source.frames.length > 6 && cols * Math.sqrt(options.budget / svg.length) < 80) {

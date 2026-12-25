@@ -72,9 +72,10 @@ function choiceRow(ui: Kit, field: string, label: string, options: Choice[], val
   )
 }
 
-function toggle($: EngineInterface, ui: Kit, { appearance }: Prefs, field: 'isFrosted' | 'isFading', label: string) {
-  return choiceRow(ui, field, label, [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], appearance[field] ? 'on' : 'off', value =>
-    void attempt($, () => setAppearance($, { [field]: value === 'on' })),
+/** Stands in both the wallpaper's own settings and the shared ones, since it is what people look for first. */
+function behindText($: EngineInterface, ui: Kit, { appearance }: Prefs) {
+  return choiceRow(ui, 'behindText', 'Blur behind the text', APPEARANCE_CHOICES.behindText, appearance.behindText, value =>
+    void attempt($, () => setAppearance($, { behindText: value as Appearance['behindText'] })),
   )
 }
 
@@ -126,7 +127,7 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
           ))}
         </Box>
       </Box>
-      {toggle($, ui, prefs, 'isFrosted', 'Blur behind the text')}
+      {behindText($, ui, prefs)}
       <Box columnGap={1.5} flexWrap="wrap">
         {(Object.keys(GROUPS) as Group[]).map(key => (
           <Button key={`group-${key}`} plain label={GROUPS[key].label} onPress={() => setView($, { group: key })}>
@@ -136,7 +137,7 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
           </Button>
         ))}
       </Box>
-      {view.group === 'look' && [range('opacity'), range('brightness'), range('contrast'), range('glow'), prefs.appearance.isFrosted && range('calm')]}
+      {view.group === 'look' && [range('opacity'), range('brightness'), range('contrast'), range('glow'), prefs.appearance.behindText === 'column' && range('calm')]}
       {view.group === 'colour' && [
         choice('colorMode', 'Colour'),
         now.colorMode === 'original' ? range('saturation') : ink('colorA', now.colorMode === 'mono' ? 'Ink' : 'Highlights'),
@@ -248,12 +249,14 @@ export function appearancePanel($: EngineInterface, e: PaneInput, prefs: Prefs, 
   return (
     <Box flexDirection="column" gap={1}>
       <Text size="heading" weight="semibold">Settings for every wallpaper</Text>
-      {toggle($, ui, prefs, 'isFrosted', 'Blur behind the text')}
-      {appearance.isFrosted && [range('blur'), range('panelOpacity'), choice('tint', 'Blur tint')]}
+      {behindText($, ui, prefs)}
+      {appearance.behindText === 'column' && [range('blur'), range('panelOpacity'), choice('tint', 'Blur tint')]}
       {choice('sidebar', 'Menu background')}
       {choice('scheme', 'Light or dark')}
       {choice('motion', 'Animation')}
-      {toggle($, ui, prefs, 'isFading', 'Fade in a new wallpaper')}
+      {choiceRow(ui, 'isFading', 'Fade in a new wallpaper', [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], appearance.isFading ? 'on' : 'off', value =>
+        set({ isFading: value === 'on' }),
+      )}
       {choice('launcher', 'Where the Wallpaper button is')}
       <Box gap={1} flexWrap="wrap">
         <Button key="reset-appearance" label="Reset these settings" onPress={() => attempt($, () => resetAppearance($))} />

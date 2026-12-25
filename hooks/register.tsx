@@ -6,7 +6,7 @@ import {
 } from './actions'
 import { allWallpapers, drawScene } from './art'
 import { catalogue } from './catalogue'
-import { BARE, isOnButton, withButton } from './corner'
+import { bare, isOnButton, withButton } from './corner'
 import { parseSliderKey } from './controls'
 import { APPEARANCE_RANGES, RANGES } from './settings'
 import { sidebar } from './sidebar'
@@ -28,6 +28,14 @@ async function follow($: EngineInterface) {
   if (prefs) await showTheme($, prefs)
 }
 
+/** What the desktop app counts as a column, in pixels. */
+const CELL = 8
+/** How wide the chat is in the window, once the app has said. */
+let chatWidth: number | undefined
+
+const FOLLOW_MS = 3000
+let isFollowing = false
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
@@ -48,6 +56,11 @@ export const register: Register = on => {
   on('session.attach', async ($, e, next) => {
     const attached = await next(e)
     await attempt($, () => follow($))
+    // Chats on one computer share the store, so a change made in one shows in all within seconds. A cloud chat has its own.
+    if (!isFollowing && (await $.env.get('CLAUDE_CODE_REMOTE')) !== 'true') {
+      isFollowing = true
+      $.clock.every(FOLLOW_MS, () => void follow($).catch(() => undefined))
+    }
     return attached
   })
   on('prompt.submit', async ($, e, next) => {
@@ -126,6 +139,13 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+    // The one place that says how wide the chat is, and it is asked again when a side panel opens or closes.
+    const width = e.props.floatColumns * CELL
+    if (e.surface === 'desktop' && width > 0 && width !== chatWidth) {
+      chatWidth = width
+      $.ui.log(`chat: ${e.props.floatColumns} columns, viewport ${JSON.stringify(e.viewport)}`, { to: 'debug' })
+      $.ui.invalidate('ui.render')
+    }
     const { launcher } = (await readPrefs($)).appearance
     if (e.surface !== 'desktop' || launcher !== 'beside' || !(await readView($)).hasClients) return next(e)
     const { Client } = $.ui.resolve(e)
@@ -140,8 +160,9 @@ export const register: Register = on => {
     const hasButton = e.surface === 'desktop' && prefs.appearance.launcher === 'corner'
     if (!active && !hasButton) return next(e)
     const { Svg } = $.ui.resolve(e)
-    const scene = active ? await drawScene($, active, prefs) : BARE
-    return <Svg source={hasButton ? withButton(scene) : scene} alt={active ? `Wallpaper: ${active.title}` : 'Wallpaper button'} isInteractive />
+    const width = e.surface === 'desktop' ? chatWidth : undefined
+    const scene = active ? await drawScene($, active, prefs, width) : bare(width)
+    return <Svg source={hasButton ? withButton(scene, width) : scene} alt={active ? `Wallpaper: ${active.title}` : 'Wallpaper button'} isInteractive />
   })
 
   on('ui.render', { component: 'Pane', requestId: 'wallpaper' }, ($, e) => sidebar($, e))

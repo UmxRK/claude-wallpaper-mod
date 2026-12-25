@@ -32,7 +32,7 @@ function machine(on: On, { stored, programs = {}, isDrawn = true, env = {} }: {
     if (!file) throw new Error(`ENOENT ${path}`)
     return file
   }
-  mock.clock(on, { now: 1_700_000_000_000 })
+  const clock = mock.clock(on, { now: 1_700_000_000_000 })
   let kept = { value: stored as unknown, version: stored ? 1 : 0 }
   on('store.get', (_, e) => ({ value: kept.value, version: kept.version }))
   on('store.set', (_, e) => {
@@ -93,7 +93,7 @@ function machine(on: On, { stored, programs = {}, isDrawn = true, env = {} }: {
   })
   /** As another chat would. */
   const change = (value: Prefs) => void (kept = { value, version: kept.version + 1 })
-  return { files, ...seen, change, prefs: () => kept.value as Prefs }
+  return { files, ...seen, change, clock, prefs: () => kept.value as Prefs }
 }
 
 const start = ($: Engine) => $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -226,13 +226,15 @@ test('appearance settings reach the app and can be reset', async ($, on) => {
   const veil = async () => /fill="url\(#[a-z]+v\)"/.test(String((await behind.find({ type: 'Svg' }))?.props.source))
   expect(await veil()).toBe(true)
   await ui.press({ key: 'tab-wallpaper' })
-  await ui.press({ key: 'isFrosted-off' }) // takes both the app's band and the scene's own fade away
+  await ui.press({ key: 'behindText-none' }) // takes both the app's band and the scene's own fade away
   expect(themes.at(-1)).toMatchObject({ backdrop: { glass: { blur: 0, opacity: 0 } } })
   expect(await veil()).toBe(false)
+  await ui.press({ key: 'behindText-words' })
+  expect(themes.at(-1)).toMatchObject({ backdrop: { glass: { opacity: 0 } }, style: { AssistantMessage: { backgroundColor: 'surface-0' } } })
   await behind.unmount()
   await ui.press({ key: 'tab-settings' })
   await ui.press({ key: 'reset-appearance' })
-  expect(prefs().appearance).toMatchObject({ isFrosted: true, blur: 18, scheme: 'auto' })
+  expect(prefs().appearance).toMatchObject({ behindText: 'column', blur: 18, scheme: 'auto' })
   await ui.press({ key: 'reset-everything' })
   expect(prefs().active).toBe('wave') // asks first
   await ui.press({ key: 'reset-everything' })
@@ -392,7 +394,7 @@ test('the button at the top right is drawn with a wallpaper or without, and gone
   expect(await source()).toMatch(/>Wallpaper<\/text>/)
   const menu = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
   await menu.press({ key: 'pick-wave' })
-  expect(await source()).toMatch(/class="D"[\s\S]*>Wallpaper<\/text><\/g><\/svg><\/svg>$/)
+  expect(await source()).toMatch(/class="D"[\s\S]*>Wallpaper<\/text><\/g><\/svg><\/g><\/svg>$/)
   await menu.press({ key: 'tab-settings' })
   await menu.press({ key: 'appearance-launcher-hidden' })
   expect(prefs().appearance.launcher).toBe('hidden')
@@ -432,6 +434,34 @@ test('an open chat takes over the wallpaper another chat chose', async ($, on) =
   const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
   expect((await ui.find({ type: 'Svg' }))?.props.alt).toBe('Wallpaper: Señor Nebula')
   await ui.unmount()
+})
+
+test('another chat’s change shows within seconds, with nobody touching this one', async ($, on) => {
+  const { clock, prefs, change } = machine(on, { stored: { active: 'wave' } })
+  on('session.attach', (_, e) => ({ clientId: e.clientId }))
+  await start($)
+  await $.session.attach({ surface: 'desktop', clientId: 'page' })
+  change({ ...prefs(), active: 'nebula', tweaks: { nebula: { opacity: 40 } } })
+  await clock.advance(3000)
+  const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  expect((await ui.find({ type: 'Svg' }))?.props).toMatchObject({ alt: 'Wallpaper: Señor Nebula' })
+  await ui.unmount()
+})
+
+test('the art keeps to the width the app gives the chat', async ($, on) => {
+  machine(on, { stored: { active: 'wave' } })
+  await start($)
+  const beside = (floatColumns: number) => $.ui.mount({
+    plugin: 'wallpaper', component: 'BesidePrompt', requestId: 'beside', surface: 'desktop',
+    props: { maxColumns: 0, floatRows: 14, floatColumns, isWorking: false, view: {} },
+  } as const)
+  for (const columns of [164, 200]) {
+    const cell = await beside(columns)
+    const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+    expect(String((await ui.find({ type: 'Svg' }))?.props.source)).toMatch(new RegExp(`translateX\\([^}]*${columns * 8}px[^]*<svg width="${columns * 8}"`))
+    await ui.unmount()
+    await cell.unmount()
+  }
 })
 
 test('browsing and choosing happen inside the small menu', async ($, on) => {

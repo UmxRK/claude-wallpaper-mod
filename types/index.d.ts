@@ -23,7 +23,8 @@ export type WallpaperSettings = {
 }
 
 export type Appearance = {
-  isFrosted: boolean
+  /** What the app blurs so the words stay readable: their whole column, the words alone, or nothing. */
+  behindText: 'column' | 'words' | 'none'
   blur: number
   panelOpacity: number
   tint: string

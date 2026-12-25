@@ -1,4 +1,4 @@
-import type { EngineInterface } from 'claude-code'
+import type { EngineInterface, ThemeStyle } from 'claude-code'
 
 import type { Appearance, Prefs, WallpaperSettings } from '../types'
 import { allWallpapers, forget, ownFile } from './art'
@@ -21,20 +21,30 @@ export async function attempt($: EngineInterface, work: () => Promise<unknown>) 
   }
 }
 
+/** A soft patch behind each run of words. The app offers nothing finer: no blur, and no shape that follows the letters. */
+const PATCH: ThemeStyle['ToolUse'] = { backgroundColor: 'surface-0', radius: 10, paddingX: 8, paddingY: 2, shadow: { blur: 14, color: 'surface-0' } }
+const WORDS: ThemeStyle = { AssistantMessage: PATCH, ToolUse: PATCH }
+
 /** Puts the active wallpaper behind the conversation, or takes ours away. */
 export async function showTheme($: EngineInterface, { active, appearance }: Prefs): Promise<string | null> {
   if (active === null && appearance.launcher !== 'corner') {
     await $.theme.clear()
     return null
   }
-  const { isFrosted, blur, panelOpacity, tint, scheme } = appearance
-  const result = await $.theme.set({
+  const { behindText, blur, panelOpacity, tint, scheme } = appearance
+  const theme = (kind: Appearance['behindText']) => ({
     backdrop: {
       scene: SCENE,
       // Clear glass, not `false`: that would leave the panels to the app, its own band behind the text among them.
-      glass: active !== null && (isFrosted ? { blur, opacity: panelOpacity / 100, ...(tint === 'auto' ? {} : { tint }) } : { blur: 0, opacity: 0 }),
+      glass: active !== null && (kind === 'column' ? { blur, opacity: panelOpacity / 100, ...(tint === 'auto' ? {} : { tint }) } : { blur: 0, opacity: 0 }),
     },
+    ...(kind === 'words' && active !== null ? { style: WORDS } : {}),
     ...(scheme === 'auto' || active === null ? {} : { overrideColorScheme: scheme }),
+  })
+  // An app too old for `style` refuses the whole theme: the column is the readable way back.
+  const result = await $.theme.set(theme(behindText)).catch(error => {
+    if (behindText !== 'words') throw error
+    return $.theme.set(theme('column'))
   })
   return result.isDrawn || active === null ? null : result.reason
 }

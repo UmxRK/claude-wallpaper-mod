@@ -30,7 +30,7 @@ export const DEFAULT_WALLPAPER: WallpaperSettings = {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  isFrosted: true,
+  behindText: 'column',
   blur: 18,
   panelOpacity: 68,
   tint: 'auto',
@@ -99,6 +99,11 @@ export const CHOICES = {
 } satisfies Partial<Record<keyof WallpaperSettings, Choice[]>>
 
 export const APPEARANCE_CHOICES = {
+  behindText: [
+    { value: 'column', label: 'Whole column' },
+    { value: 'words', label: 'Just the text' },
+    { value: 'none', label: 'None' },
+  ],
   sidebar: [
     { value: 'frosted', label: 'Frosted' },
     { value: 'clear', label: 'Clear' },
@@ -169,5 +174,8 @@ export const cleanGlyphs = (text: string) => text.replace(/[^\u0021-\u007e\u00a1
 
 export const wallpaperSettings = (input: unknown) =>
   normalize(input, DEFAULT_WALLPAPER, RANGES, CHOICES as Record<string, Choice[]>)
-export const appearanceSettings = (input: unknown) =>
-  normalize(input, DEFAULT_APPEARANCE, APPEARANCE_RANGES, APPEARANCE_CHOICES as Record<string, Choice[]>)
+export const appearanceSettings = (input: unknown) => {
+  // Up to 1.2 this was a switch, `isFrosted`.
+  const wasOff = (input as { isFrosted?: unknown } | null | undefined)?.isFrosted === false
+  return normalize(wasOff ? { behindText: 'none', ...(input as object) } : input, DEFAULT_APPEARANCE, APPEARANCE_RANGES, APPEARANCE_CHOICES as Record<string, Choice[]>)
+}

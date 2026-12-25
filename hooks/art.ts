@@ -106,17 +106,17 @@ const schemesOf = (prefs: Prefs): Scheme[] =>
 
 /** What the person set for every wallpaper, applied over this one's own. */
 function paced(own: WallpaperSettings, prefs: Prefs): WallpaperSettings {
-  const { motion, isFrosted } = prefs.appearance
-  const settings = isFrosted ? own : { ...own, calm: 0 }
+  const { motion, behindText } = prefs.appearance
+  const settings = behindText === 'column' ? own : { ...own, calm: 0 }
   return motion === 'off' ? { ...settings, motion: 'still' } : motion === 'gentle' ? { ...settings, speed: settings.speed / 2 } : settings
 }
 
 /** The full-window scene. The last one is kept, since a redraw often changes nothing in it. */
-export async function drawScene($: EngineInterface, wallpaper: Wallpaper, prefs: Prefs): Promise<string> {
+export async function drawScene($: EngineInterface, wallpaper: Wallpaper, prefs: Prefs, chatWidth?: number): Promise<string> {
   const settings = paced(settingsOf(wallpaper, prefs), prefs)
   const schemes = schemesOf(prefs)
   const isRevealed = prefs.appearance.isFading && prefs.appearance.motion !== 'off'
-  const key = JSON.stringify([wallpaper.id, settings, schemes, isRevealed])
+  const key = JSON.stringify([wallpaper.id, settings, schemes, isRevealed, chatWidth])
   if (scene?.key === key) return scene.svg
   // Fade only a wallpaper that has just arrived: a tweak should land at once.
   const isNew = scene?.id !== wallpaper.id
@@ -126,6 +126,7 @@ export async function drawScene($: EngineInterface, wallpaper: Wallpaper, prefs:
     budget: SCENE_BUDGET,
     schemes,
     isRevealed: isRevealed && isNew,
+    chatWidth,
   })
   scene = { id: wallpaper.id, key, svg }
   return svg

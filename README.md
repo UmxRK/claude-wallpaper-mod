@@ -43,9 +43,9 @@ Click **Wallpaper** at the top right of the chat, or type a command:
 
 - **Current.** The wallpaper that is on, one-press styles (Subtle, Balanced, Vivid), every setting, and your favourites and recent ones. *Surprise me* picks one for you.
 - **Browse all.** The whole library inside the small menu: sections, search, sorting, favourites, and each picture's artist, source and licence. It also opens in a large window.
-- **Settings.** The blur behind the text (on or off, strength, darkness and tint), light or dark, animation, and where the button is.
+- **Settings.** The blur behind the text (the whole column, just the text, or none), light or dark, animation, and where the button is.
 
-Everything you set is kept across restarts and shared by all your chats. One that is already open takes over a change when you go back to it or send a message.
+Everything you set is kept across restarts and shared by all your chats. An open chat on the same computer takes over a change within a few seconds.
 
 ## Your own pictures and videos
 
@@ -60,6 +60,8 @@ Conversion runs on the machine the session runs on, and nothing is uploaded. A c
 ## Limits
 
 - **The button is part of the backdrop.** The app has no slot for a mod in its title bar, so the mod draws the button at the top right of the chat and listens for clicks there. A message that lies over it covers it: scroll, or type `/wallpaper`. *Settings* can move it beside the message box.
+- **The app tells a mod how wide the chat is, not where it starts.** The mod works that out from the width left over, so a chat list dragged wider than about 300 pixels, or a very narrow panel on the right, can put the art off centre.
+- **Just the text** puts a soft patch behind each paragraph. The app lets a mod blur nothing smaller, and no shape that follows the letters.
 - **Cloud sessions run no live elements**, so settings use − and + instead of sliders. Settings and imported wallpapers last as long as that session's machine.
 - **One theme at a time.** The button needs the chat's backdrop, so another mod's theme and this one do not show together. With no wallpaper and the button elsewhere or hidden, this mod sets none.
 - **The app draws the frames.** It owns the opening animation and width of the menu and the exact size of the library window.
@@ -69,7 +71,7 @@ Conversion runs on the machine the session runs on, and nothing is uploaded. A c
 
 ## How it works
 
-The whole picture is sampled on a grid of character cells and fitted into the chat; past its edges, their colours run on. *Zoom* crops it only if you ask. Levels are balanced, cells are ranked, and only the share that *density* allows is drawn, dithered so that shading fades into empty space. Edges become strokes that follow their direction. A soft wash of the picture's colours lies beneath. The result is one SVG, always under the app's size limit, animated by CSS alone: no script runs while you work, and each animation changes the screen only a few times a second.
+The whole picture is sampled on a grid of character cells and fitted into the chat, between the chat list and any panel on the right; past its edges, their colours run on, under those panels too. Opening or closing one fits it again. *Zoom* crops it only if you ask. Levels are balanced, cells are ranked, and only the share that *density* allows is drawn, dithered so that shading fades into empty space. Edges become strokes that follow their direction. A soft wash of the picture's colours lies beneath. The result is one SVG, always under the app's size limit, animated by CSS alone: no script runs while you work, and each animation changes the screen only a few times a second.
 
 Measured with software rendering at 1600 × 1000 in headless Chromium, so without a GPU: about 2% of one core when still, 12% with shimmer, 18% with drift and 14% with a playing clip. Drawing a still scene takes about 60 ms, and only happens when something changes. The mod keeps one decoded picture, one scene and 48 previews in memory.
 

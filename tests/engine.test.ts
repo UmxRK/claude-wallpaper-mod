@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BARE, withButton } from '../hooks/corner'
+import { bare, withButton } from '../hooks/corner'
 import { decode, sniff } from '../hooks/engine/decode'
 import { GLYPHS, renderSvg } from '../hooks/engine/render'
 import type { RenderOptions, Source } from '../hooks/engine/render'
@@ -117,8 +117,8 @@ test('the whole picture is drawn, whatever its shape', () => {
 })
 
 test('the button is safe to draw over any scene', () => {
-  expectSafe(withButton(BARE))
-  expectSafe(withButton(draw()))
+  expectSafe(withButton(bare(1312), 1312))
+  expectSafe(withButton(draw({}, { chatWidth: 1312 }), 1312))
 })
 
 test('a still wallpaper has no animation at all', () => {
@@ -145,6 +145,11 @@ test('a store written by hand or by an older version still loads', () => {
     expect(prefs.appearance.blur >= 0).toBe(true)
   }
   expect(parsePrefs({ tweaks: { a: { density: 999 } } }).tweaks).toEqual({ a: { density: 100 } })
+})
+
+test('the old blur switch becomes the new choice', () => {
+  expect(parsePrefs({ appearance: { isFrosted: false } }).appearance.behindText).toBe('none')
+  expect(parsePrefs({ appearance: { isFrosted: true } }).appearance.behindText).toBe('column')
 })
 
 test('a pasted path is understood', () => {
