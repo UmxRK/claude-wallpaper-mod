@@ -8,10 +8,16 @@ Living wallpapers behind your conversation, drawn as sparse, atmospheric charact
 
 ## Install
 
-In Claude Code, run:
+**Desktop app.** Open **Plugins**, choose **Add**, then add the marketplace `UmxRK/claude-wallpaper-mod` and install **wallpaper** from it. Searching the directory does not find it, because it is not listed there. Start a new session afterwards. The app adds it to your claude.ai account, which cloud sessions load too, though a cloud session does not always show what a mod draws.
 
+**Terminal.** Use this for the terminal and for the desktop app's local sessions on the same computer:
+
+```bash
+claude plugin marketplace add UmxRK/claude-wallpaper-mod
 ```
-/plugin install wallpaper --marketplace UmxRK/claude-wallpaper-mod
+
+```bash
+claude plugin install wallpaper@claude-wallpaper-mod
 ```
 
 To try a local copy instead, clone the repository and run `claude --plugin-dir <folder>`.
