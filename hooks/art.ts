@@ -191,7 +191,7 @@ async function drawPreview($: EngineInterface, wallpaper: Wallpaper, prefs: Pref
     schemes: isCard ? schemesOf(prefs).slice(0, 1) : schemesOf(prefs),
     isStill: isCard,
   })
-  return { svg: svg.replace('<svg ', isCard ? '<svg width="480" height="300" ' : '<svg width="880" height="550" ') }
+  return { svg: svg.replace('width="100%" height="100%"', isCard ? 'width="480" height="300"' : 'width="880" height="550"') }
 }
 
 export function forget(id: string) {

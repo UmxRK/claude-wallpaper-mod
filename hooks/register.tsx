@@ -2,14 +2,15 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Appearance, WallpaperSettings } from '../types'
 import {
-  addWallpaper, attempt, openCatalogue, openSidebar, removeWallpaper, setAppearance, showTheme, toggleSidebar, tweak,
+  SCENE, addWallpaper, attempt, openCatalogue, openSidebar, removeWallpaper, setAppearance, showTheme, toggleSidebar, tweak,
 } from './actions'
 import { allWallpapers, drawScene } from './art'
 import { catalogue } from './catalogue'
+import { BARE, isOnButton, withButton } from './corner'
 import { parseSliderKey } from './controls'
 import { APPEARANCE_RANGES, RANGES } from './settings'
 import { sidebar } from './sidebar'
-import { loadPrefs, readPrefs, savePrefs, setView, readView } from './store'
+import { loadPrefs, readPrefs, savePrefs, setView, readView, syncPrefs } from './store'
 
 /** Brings the saved settings into the session, and the wallpaper with them. */
 async function begin($: EngineInterface) {
@@ -17,8 +18,14 @@ async function begin($: EngineInterface) {
   const isCloud = (await $.env.get('CLAUDE_CODE_REMOTE')) === 'true'
   // An import that was running ended with the module that ran it.
   await setView($, { import: { phase: 'idle', message: '' }, hasClients: !isCloud })
-  if (prefs.active !== null) await showTheme($, prefs)
+  if (prefs.active !== null || prefs.appearance.launcher === 'corner') await showTheme($, prefs)
   return prefs
+}
+
+/** Every chat keeps its own session, so one that was open already takes over what another one chose. */
+async function follow($: EngineInterface) {
+  const prefs = await syncPrefs($)
+  if (prefs) await showTheme($, prefs)
 }
 
 export const register: Register = on => {
@@ -32,10 +39,20 @@ export const register: Register = on => {
     })
     const prefs = await begin($)
     if (!prefs.hasWelcomed && e.isInteractive) {
-      $.ui.toast('Wallpapers are ready. Press ◢◣ Wallpaper, or type /wallpaper.')
+      $.ui.toast('Wallpapers are ready. Click Wallpaper at the top right of the chat, or type /wallpaper.')
       await savePrefs($, old => ({ ...old, hasWelcomed: true }))
     }
     return started
+  })
+
+  on('session.attach', async ($, e, next) => {
+    const attached = await next(e)
+    await attempt($, () => follow($))
+    return attached
+  })
+  on('prompt.submit', async ($, e, next) => {
+    await attempt($, () => follow($))
+    return next(e)
   })
 
   // These three empty the session's state, and with it the wallpaper, until it is read again.
@@ -49,13 +66,13 @@ export const register: Register = on => {
     if (verb === 'add') {
       await openSidebar($)
       await setView($, { tab: 'add' })
-      if (rest.trim() === '') return { text: 'Choose a file in the Wallpaper sidebar.' }
+      if (rest.trim() === '') return { text: 'Choose a file in the Wallpaper menu.' }
       const title = await addWallpaper($, rest)
       return { text: title ? `${title} is now your wallpaper.` : (await readView($)).import.message }
     }
     if (verb === 'off') {
       await removeWallpaper($)
-      return { text: 'Wallpaper removed.' }
+      return { text: 'Wallpaper turned off.' }
     }
     if (verb === 'library') {
       await openCatalogue($)
@@ -63,7 +80,13 @@ export const register: Register = on => {
     }
     if (verb !== '') return { text: 'Try /wallpaper, /wallpaper library, /wallpaper add <file> or /wallpaper off.' }
     await openSidebar($)
-    return { text: 'Wallpaper sidebar opened.' }
+    return { text: 'Wallpaper menu opened.' }
+  })
+
+  on('ui.pointer', async ($, e, next) => {
+    const { launcher } = (await readPrefs($)).appearance
+    if (e.surface === 'desktop' && e.scene === SCENE && launcher === 'corner' && isOnButton(e)) await attempt($, () => toggleSidebar($))
+    return next(e)
   })
 
   on('ui.message', async ($, e, next) => {
@@ -93,7 +116,7 @@ export const register: Register = on => {
   // Beside the prompt no plain Button may be drawn, so without live elements it stands above the prompt.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const { launcher } = (await readPrefs($)).appearance
-    if (e.surface !== 'desktop' || launcher === 'hidden' || e.props.hasSurvey || (await readView($)).hasClients) return next(e)
+    if (e.surface !== 'desktop' || launcher !== 'beside' || e.props.hasSurvey || (await readView($)).hasClients) return next(e)
     const { Box, Button } = $.ui.resolve(e)
     return (
       <Box justifyContent="flex-end">
@@ -104,7 +127,7 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
     const { launcher } = (await readPrefs($)).appearance
-    if (e.surface !== 'desktop' || launcher === 'hidden' || !(await readView($)).hasClients) return next(e)
+    if (e.surface !== 'desktop' || launcher !== 'beside' || !(await readView($)).hasClients) return next(e)
     const { Client } = $.ui.resolve(e)
     const { maxColumns } = e.props
     return maxColumns < 6 ? next(e) : <Client key="launcher" module="./launcher.tsx" props={{ isCompact: maxColumns < 17 }} />
@@ -114,9 +137,11 @@ export const register: Register = on => {
     if (e.props.plugin !== $.plugin.name || (e.surface !== 'desktop' && e.surface !== 'mobile')) return next(e)
     const prefs = await readPrefs($)
     const active = (await allWallpapers($, prefs)).find(one => one.id === prefs.active)
-    if (!active) return next(e)
+    const hasButton = e.surface === 'desktop' && prefs.appearance.launcher === 'corner'
+    if (!active && !hasButton) return next(e)
     const { Svg } = $.ui.resolve(e)
-    return <Svg source={await drawScene($, active, prefs)} alt={`Wallpaper: ${active.title}`} isInteractive />
+    const scene = active ? await drawScene($, active, prefs) : BARE
+    return <Svg source={hasButton ? withButton(scene) : scene} alt={active ? `Wallpaper: ${active.title}` : 'Wallpaper button'} isInteractive />
   })
 
   on('ui.render', { component: 'Pane', requestId: 'wallpaper' }, ($, e) => sidebar($, e))

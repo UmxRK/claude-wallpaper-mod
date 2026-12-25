@@ -1,10 +1,10 @@
 import type { Elements, EngineInterface, RenderInput } from 'claude-code'
 
 import type { Appearance, Prefs, View, WallpaperSettings } from '../types'
-import { addWallpaper, attempt, pickWallpaper, resetAppearance, resetEverything, resetTweaks, setAppearance, tweak } from './actions'
+import { addWallpaper, attempt, pickWallpaper, resetAppearance, resetEverything, resetTweaks, setAppearance, toggleFavourite, tweak } from './actions'
 import { settingsOf } from './art'
 import type { Preview, Wallpaper } from './art'
-import { APPEARANCE_CHOICES, APPEARANCE_RANGES, CHOICES, INKS, RANGES, cleanGlyphs } from './settings'
+import { APPEARANCE_CHOICES, APPEARANCE_RANGES, CHOICES, INKS, PRESETS, RANGES, cleanGlyphs } from './settings'
 import type { Choice, Range } from './settings'
 import { savePrefs, setView } from './store'
 
@@ -19,8 +19,8 @@ type Group = View['group']
 export const GROUPS: Record<Group, { label: string; keys: (keyof WallpaperSettings)[] }> = {
   look: { label: 'Look', keys: ['opacity', 'brightness', 'contrast', 'glow', 'calm'] },
   colour: { label: 'Colour', keys: ['colorMode', 'colorA', 'colorB', 'saturation'] },
-  characters: { label: 'Characters', keys: ['glyphs', 'customGlyphs', 'density', 'detail', 'quality'] },
-  layout: { label: 'Layout', keys: ['scale', 'positionX', 'positionY'] },
+  characters: { label: 'ASCII', keys: ['glyphs', 'customGlyphs', 'density', 'detail', 'quality'] },
+  layout: { label: 'Size', keys: ['scale', 'positionX', 'positionY'] },
   motion: { label: 'Motion', keys: ['motion', 'speed'] },
 }
 
@@ -108,8 +108,18 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
   const changed = prefs.tweaks[id] ?? {}
   const group = GROUPS[view.group]
 
+  const isPreset = (one: Partial<WallpaperSettings>) => Object.entries(one).every(([key, value]) => now[key as keyof WallpaperSettings] === value)
+
   return (
     <Box flexDirection="column" gap={1}>
+      <Box flexDirection="column" gap={0.25}>
+        <Text size="footnote">Quick style</Text>
+        <Box gap={0.5}>
+          {PRESETS.map(one => (
+            <Button key={`preset-${one.label}`} label={one.label} variant={isPreset(one.settings) ? 'primary' : 'secondary'} onPress={() => set(one.settings)} />
+          ))}
+        </Box>
+      </Box>
       <Box columnGap={1.5} flexWrap="wrap">
         {(Object.keys(GROUPS) as Group[]).map(key => (
           <Button key={`group-${key}`} plain label={GROUPS[key].label} onPress={() => setView($, { group: key })}>
@@ -141,24 +151,29 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
         ),
         range('density'),
         range('detail'),
-        choice('quality', 'Resolution'),
+        choice('quality', 'Sharpness'),
       ]}
-      {view.group === 'layout' && [range('scale'), range('positionX'), range('positionY')]}
+      {view.group === 'layout' && [
+        range('scale'),
+        // At 100% the whole picture shows, so there is nothing to move.
+        now.scale > 100 && range('positionX'),
+        now.scale > 100 && range('positionY'),
+      ]}
       {view.group === 'motion' && [
         choice('motion', 'Animation', CHOICES.motion.filter(one => one.value !== 'play' || isAnimated)),
         now.motion !== 'still' && range('speed'),
-        prefs.appearance.motion === 'off' && <Text dimColor size="footnote">Animation is off for every wallpaper in Appearance.</Text>,
+        prefs.appearance.motion === 'off' && <Text dimColor size="footnote">Animation is off for every wallpaper, in Settings.</Text>,
       ]}
       <Box gap={1.5}>
         {group.keys.some(key => key in changed) && (
-          <Button key="reset-group" plain dimColor label={`Reset ${group.label.toLowerCase()}`} onPress={() => attempt($, () => resetTweaks($, id, group.keys))} />
+          <Button key="reset-group" plain dimColor label={`Undo ${group.label} changes`} onPress={() => attempt($, () => resetTweaks($, id, group.keys))} />
         )}
         {Object.keys(changed).length > 0 && (
           <Button
             key="reset-all"
             plain
             dimColor
-            label="Reset all"
+            label="Undo all changes"
             onPress={() => attempt($, async () => { await resetTweaks($, id); $.ui.toast(`${wallpaper.title} is back to its defaults`) })}
           />
         )}
@@ -177,7 +192,7 @@ export function addPanel($: EngineInterface, e: PaneInput, prefs: Prefs, view: V
     <Box flexDirection="column" gap={1}>
       <Text size="heading" weight="semibold">Add your own wallpaper</Text>
       <Text dimColor>
-        Any image, GIF or video becomes drifting, sparse character art. It is converted on this machine, kept small, and your file is never changed.
+        Turns any image, GIF or video into ASCII art. The whole picture is used, and your file is never changed.
       </Text>
       {!isConverting && (
         <Box gap={1}>
@@ -202,7 +217,7 @@ export function addPanel($: EngineInterface, e: PaneInput, prefs: Prefs, view: V
       {phase === 'done' && (
         <Box flexDirection="column" gap={0.5}>
           <Text color="success">{message}</Text>
-          <Button key="tune" label="Customise it" onPress={() => setView($, { tab: 'wallpaper' })} />
+          <Button key="tune" label="Adjust it" onPress={() => setView($, { tab: 'wallpaper' })} />
         </Box>
       )}
       {phase === 'error' && <Text color="error">{message}</Text>}
@@ -229,16 +244,16 @@ export function appearancePanel($: EngineInterface, e: PaneInput, prefs: Prefs, 
     )
   return (
     <Box flexDirection="column" gap={1}>
-      <Text size="heading" weight="semibold">Appearance</Text>
+      <Text size="heading" weight="semibold">Settings for every wallpaper</Text>
       {toggle('isFrosted', 'Frosted glass panels')}
       {appearance.isFrosted && [range('blur'), range('panelOpacity'), choice('tint', 'Glass tint')]}
-      {choice('sidebar', 'Sidebar background')}
+      {choice('sidebar', 'Menu background')}
       {choice('scheme', 'Light or dark')}
       {choice('motion', 'Animation')}
       {toggle('isFading', 'Fade in a new wallpaper')}
-      {choice('launcher', 'Wallpaper button')}
+      {choice('launcher', 'Where the Wallpaper button is')}
       <Box gap={1} flexWrap="wrap">
-        <Button key="reset-appearance" label="Reset appearance" onPress={() => attempt($, () => resetAppearance($))} />
+        <Button key="reset-appearance" label="Reset these settings" onPress={() => attempt($, () => resetAppearance($))} />
         {view.confirm === 'everything' ? (
           <Button key="reset-everything" variant="primary" label="Yes, reset everything" onPress={() => attempt($, () => resetEverything($))} />
         ) : (
@@ -264,5 +279,21 @@ export function picture($: EngineInterface, e: PaneInput, wallpaper: Wallpaper, 
     <Box height={6} alignItems="center" justifyContent="center" borderStyle="round" borderColor="promptBorder">
       <Text dimColor size="footnote">{preview === 'broken' ? 'This picture could not be read' : 'Drawing…'}</Text>
     </Box>
+  )
+}
+
+/** Keeps a wallpaper among the favourites, or lets it go. */
+export function heart($: EngineInterface, e: PaneInput, prefs: Prefs, one: Wallpaper) {
+  const { Button, Text } = kitOf($, e)
+  const isLoved = prefs.favourites.includes(one.id)
+  return (
+    <Button
+      key={`heart-${one.id}`}
+      plain
+      label={isLoved ? `Remove ${one.title} from favourites` : `Add ${one.title} to favourites`}
+      onPress={() => attempt($, () => toggleFavourite($, one.id))}
+    >
+      <Text color={isLoved ? 'claude' : 'inactive'}>{isLoved ? '♥ Saved' : '♡ Save'}</Text>
+    </Button>
   )
 }

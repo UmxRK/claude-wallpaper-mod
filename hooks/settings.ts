@@ -8,15 +8,15 @@ export type Range = { label: string; min: number; max: number; step: number; uni
 export type Choice = { value: string; label: string }
 
 export const DEFAULT_WALLPAPER: WallpaperSettings = {
-  opacity: 80,
+  opacity: 90,
   brightness: 100,
   contrast: 110,
-  glow: 60,
-  calm: 30,
+  glow: 80,
+  calm: 40,
   colorMode: 'original',
   colorA: '#e8b88a',
   colorB: '#5b7cfa',
-  saturation: 110,
+  saturation: 120,
   scale: 100,
   positionX: 50,
   positionY: 50,
@@ -24,7 +24,7 @@ export const DEFAULT_WALLPAPER: WallpaperSettings = {
   speed: 100,
   glyphs: 'atmosphere',
   customGlyphs: '',
-  density: 50,
+  density: 90,
   detail: 50,
   quality: 'balanced',
 }
@@ -38,8 +38,15 @@ export const DEFAULT_APPEARANCE: Appearance = {
   scheme: 'auto',
   motion: 'full',
   isFading: true,
-  launcher: 'prompt',
+  launcher: 'corner',
 }
+
+/** One-press styles, for whoever would rather not touch a slider. */
+export const PRESETS: { label: string; settings: Partial<WallpaperSettings> }[] = [
+  { label: 'Subtle', settings: { opacity: 55, glow: 45, calm: 70, saturation: 90 } },
+  { label: 'Balanced', settings: { opacity: 90, glow: 80, calm: 40, saturation: 120 } },
+  { label: 'Vivid', settings: { opacity: 100, glow: 100, calm: 0, saturation: 140 } },
+]
 
 const percent = (label: string, min = 0, max = 100, step = 5): Range => ({ label, min, max, step, unit: '%' })
 
@@ -47,15 +54,15 @@ export const RANGES = {
   opacity: percent('Opacity', 10),
   brightness: percent('Brightness', 50, 150),
   contrast: percent('Contrast', 50, 200),
-  glow: percent('Glow'),
-  calm: percent('Quiet centre', 0, 90),
+  glow: percent('Background colour'),
+  calm: percent('Fade behind the text', 0, 90),
   saturation: percent('Saturation', 0, 200),
-  scale: percent('Scale', 100, 300),
-  positionX: percent('Horizontal'),
-  positionY: percent('Vertical'),
+  scale: percent('Zoom', 100, 300),
+  positionX: percent('Move left or right'),
+  positionY: percent('Move up or down'),
   speed: percent('Speed', 25, 300),
-  density: percent('Density', 5),
-  detail: percent('Detail'),
+  density: percent('How many characters', 5),
+  detail: percent('Outlines'),
 } satisfies Partial<Record<keyof WallpaperSettings, Range>>
 
 export const APPEARANCE_RANGES = {
@@ -107,8 +114,9 @@ export const APPEARANCE_CHOICES = {
     { value: 'off', label: 'Off' },
   ],
   launcher: [
-    { value: 'prompt', label: 'Beside the message box' },
-    { value: 'hidden', label: 'Hidden (use /wallpaper)' },
+    { value: 'corner', label: 'Top right of the chat' },
+    { value: 'beside', label: 'Beside the message box' },
+    { value: 'hidden', label: 'Hidden' },
   ],
   tint: [
     { value: 'auto', label: 'App colour' },

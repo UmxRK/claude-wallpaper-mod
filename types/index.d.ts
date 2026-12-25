@@ -31,7 +31,7 @@ export type Appearance = {
   scheme: 'auto' | 'dark' | 'light'
   motion: 'full' | 'gentle' | 'off'
   isFading: boolean
-  launcher: 'prompt' | 'hidden'
+  launcher: 'corner' | 'beside' | 'hidden'
 }
 
 /** One entry of library/catalogue.json. */
@@ -87,7 +87,7 @@ export type ImportState = {
 
 /** What the panes show now; it ends with the session. */
 export type View = {
-  tab: 'wallpaper' | 'add' | 'settings'
+  tab: 'wallpaper' | 'browse' | 'add' | 'settings'
   group: 'look' | 'colour' | 'characters' | 'layout' | 'motion'
   selected: string | null
   query: string

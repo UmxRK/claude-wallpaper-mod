@@ -1,10 +1,11 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { Prefs, View } from '../types'
-import { applyWallpaper, attempt, openCatalogue, removeWallpaper, toggleFavourite } from './actions'
+import { applyWallpaper, attempt, removeWallpaper, surprise } from './actions'
 import { allWallpapers, drawPreviews } from './art'
 import type { Wallpaper } from './art'
-import { addPanel, appearancePanel, customise, kitOf, picture } from './controls'
+import { browse } from './catalogue'
+import { addPanel, appearancePanel, customise, heart, kitOf, picture } from './controls'
 import type { PaneInput } from './controls'
 import { readPrefs, setView, readView } from './store'
 
@@ -35,9 +36,7 @@ export async function sidebar($: EngineInterface, e: PaneInput) {
   }
 
   const tab = (key: View['tab'], label: string) => (
-    <Button key={`tab-${key}`} plain label={label} onPress={() => setView($, { tab: key })}>
-      <Text weight={view.tab === key ? 'semibold' : 'regular'} dimColor={view.tab !== key}>{label}</Text>
-    </Button>
+    <Button key={`tab-${key}`} label={label} variant={view.tab === key ? 'primary' : 'secondary'} onPress={() => setView($, { tab: key, selected: null })} />
   )
   const { label, picks } = quickPicks(all, prefs)
   const thumbs = isPictorial && view.tab === 'wallpaper' ? await drawPreviews($, picks, prefs, 'card') : []
@@ -45,42 +44,45 @@ export async function sidebar($: EngineInterface, e: PaneInput) {
 
   return (
     <Box flexDirection="column" gap={1} paddingX={1}>
-      <Button key="add" label="+ Add your own wallpaper" variant="primary" onPress={() => setView($, { tab: 'add' })} />
-      <Box justifyContent="space-between" gap={1}>
-        <Box gap={1.5}>{[tab('wallpaper', 'Wallpaper'), tab('settings', 'Appearance')]}</Box>
-        <Button key="library" plain label="Library ↗" onPress={() => attempt($, () => openCatalogue($))} />
-      </Box>
+      <Button key="add" label="+ Add your own wallpaper" variant={view.tab === 'add' ? 'secondary' : 'primary'} onPress={() => setView($, { tab: 'add' })} />
+      <Box gap={0.5} flexWrap="wrap">{[tab('wallpaper', 'Current'), tab('browse', 'Browse all'), tab('settings', 'Settings')]}</Box>
       {view.notice !== null && <Text color="warning" size="footnote">{`The wallpaper is not visible here: ${view.notice}`}</Text>}
       {view.tab === 'add' && addPanel($, e, prefs, view, (await $.session.info()).isHosted === true)}
       {view.tab === 'settings' && appearancePanel($, e, prefs, view)}
+      {view.tab === 'browse' && (await browse($, e, all, prefs, view))}
       {view.tab === 'wallpaper' && (active ? (
         <Box flexDirection="column" gap={1}>
           {picture($, e, active, hero)}
-          <Box justifyContent="space-between" gap={1}>
-            <Box flexDirection="column" flexShrink={1}>
-              <Text size="heading" weight="semibold">{active.title}</Text>
-              <Text dimColor size="footnote">{active.artist}</Text>
-            </Box>
-            <Box gap={1} alignItems="center" flexShrink={0}>
-              {heart($, e, prefs, active)}
-              <Button key="remove" label="Remove" onPress={() => attempt($, () => removeWallpaper($))} />
-            </Box>
+          <Box flexDirection="column">
+            <Text size="heading" weight="semibold">{active.title}</Text>
+            <Text dimColor size="footnote">{active.artist}</Text>
           </Box>
-          {customise($, e, active, prefs, view)}
+          <Box gap={0.5} alignItems="center" flexWrap="wrap">
+            <Button key="surprise" label="Surprise me" onPress={() => attempt($, () => surprise($))} />
+            <Button key="remove" label="Turn off" onPress={() => attempt($, () => removeWallpaper($))} />
+            {heart($, e, prefs, active)}
+          </Box>
         </Box>
       ) : (
         <Box flexDirection="column" gap={0.5}>
-          <Text size="heading" weight="semibold">Nothing on the wall yet</Text>
-          <Text dimColor>Pick one below, open the library, or bring your own picture.</Text>
+          <Text size="heading" weight="semibold">No wallpaper yet</Text>
+          <Text dimColor>Pick one below, or press Browse all.</Text>
+          <Box><Button key="surprise" label="Surprise me" onPress={() => attempt($, () => surprise($))} /></Box>
         </Box>
       ))}
+      {view.tab === 'wallpaper' && active && (
+        <Box flexDirection="column" gap={1}>
+          <Text size="heading" weight="semibold">Adjust</Text>
+          {customise($, e, active, prefs, view)}
+        </Box>
+      )}
       {view.tab === 'wallpaper' && (
         <Box flexDirection="column" gap={0.5}>
           <Text dimColor size="footnote">{label}</Text>
           <Box flexWrap="wrap" justifyContent="space-between" rowGap={0.5}>
             {picks.map((one, i) => (
               <Box key={`pick-box-${one.id}`} width="49%">
-                <Button key={`pick-${one.id}`} plain label={`Apply ${one.title}`} onPress={() => attempt($, () => applyWallpaper($, one.id))}>
+                <Button key={`pick-${one.id}`} plain label={`Use ${one.title}`} onPress={() => attempt($, () => applyWallpaper($, one.id))}>
                   {isPictorial && picture($, e, one, thumbs[i])}
                   <Text size="footnote" maxLines={1}>{one.title}</Text>
                 </Button>
@@ -90,20 +92,5 @@ export async function sidebar($: EngineInterface, e: PaneInput) {
         </Box>
       )}
     </Box>
-  )
-}
-
-export function heart($: EngineInterface, e: PaneInput, prefs: Prefs, one: Wallpaper) {
-  const { Button, Text } = kitOf($, e)
-  const isLoved = prefs.favourites.includes(one.id)
-  return (
-    <Button
-      key={`heart-${one.id}`}
-      plain
-      label={isLoved ? `Remove ${one.title} from favourites` : `Add ${one.title} to favourites`}
-      onPress={() => attempt($, () => toggleFavourite($, one.id))}
-    >
-      <Text color={isLoved ? 'claude' : 'inactive'}>{isLoved ? '♥' : '♡'}</Text>
-    </Button>
   )
 }

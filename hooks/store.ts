@@ -33,7 +33,7 @@ export const EMPTY_VIEW: View = {
 }
 
 const prefsAtom = atom({ plugin: 'wallpaper', key: 'prefs' } as const, EMPTY_PREFS, { shape: 'prefs-1' })
-const viewAtom = atom({ plugin: 'wallpaper', key: 'view' } as const, EMPTY_VIEW, { shape: 'view-3' })
+const viewAtom = atom({ plugin: 'wallpaper', key: 'view' } as const, EMPTY_VIEW, { shape: 'view-4' })
 
 const strings = (value: unknown) => (Array.isArray(value) ? value.filter(one => typeof one === 'string') : [])
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -75,6 +75,14 @@ export function parsePrefs(value: unknown): Prefs {
 /** Brings what is on disk into the session, which another session may have changed. */
 export async function loadPrefs($: EngineInterface): Promise<Prefs> {
   const prefs = parsePrefs(await $.store.get(KEY))
+  await update($, prefsAtom, () => prefs)
+  return prefs
+}
+
+/** Takes over what another chat has changed since. Resolves to the new prefs, or to nothing when all is as it was. */
+export async function syncPrefs($: EngineInterface): Promise<Prefs | undefined> {
+  const prefs = parsePrefs(await $.store.get(KEY))
+  if (JSON.stringify(prefs) === JSON.stringify(await readPrefs($))) return undefined
   await update($, prefsAtom, () => prefs)
   return prefs
 }

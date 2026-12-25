@@ -8,7 +8,7 @@ import { loadPrefs, savePrefs, setView, readView } from './store'
 
 export const SIDEBAR = 'wallpaper'
 export const CATALOGUE = 'wallpaper-library'
-const SCENE = 'wallpaper'
+export const SCENE = 'wallpaper'
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
@@ -23,7 +23,7 @@ export async function attempt($: EngineInterface, work: () => Promise<unknown>) 
 
 /** Puts the active wallpaper behind the conversation, or takes ours away. */
 export async function showTheme($: EngineInterface, { active, appearance }: Prefs): Promise<string | null> {
-  if (active === null) {
+  if (active === null && appearance.launcher !== 'corner') {
     await $.theme.clear()
     return null
   }
@@ -31,21 +31,22 @@ export async function showTheme($: EngineInterface, { active, appearance }: Pref
   const result = await $.theme.set({
     backdrop: {
       scene: SCENE,
-      glass: isFrosted && { blur, opacity: panelOpacity / 100, ...(tint === 'auto' ? {} : { tint }) },
+      glass: active !== null && isFrosted && { blur, opacity: panelOpacity / 100, ...(tint === 'auto' ? {} : { tint }) },
     },
-    ...(scheme === 'auto' ? {} : { overrideColorScheme: scheme }),
+    ...(scheme === 'auto' || active === null ? {} : { overrideColorScheme: scheme }),
   })
-  return result.isDrawn ? null : result.reason
+  return result.isDrawn || active === null ? null : result.reason
 }
 
 export async function openSidebar($: EngineInterface) {
   const prefs = await loadPrefs($) // another session may have changed them
-  await $.ui.open({
+  const { isPlaced } = await $.ui.open({
     id: SIDEBAR,
     title: 'Wallpaper',
     columns: 46,
     ...(prefs.appearance.sidebar === 'clear' ? { backgroundColor: 'transparent' } : {}),
   })
+  if (!isPlaced) $.ui.toast('There is no room for the wallpaper menu here. Type /wallpaper to open it anyway.')
 }
 
 export async function openCatalogue($: EngineInterface) {
@@ -74,11 +75,19 @@ export async function applyWallpaper($: EngineInterface, id: string) {
   $.ui.toast(notice ? `${known.title} is chosen, but it cannot be shown here: ${notice}` : `${known.title} is now your wallpaper`)
 }
 
+/** Applies any wallpaper but the one that is on. */
+export async function surprise($: EngineInterface) {
+  const prefs = await loadPrefs($)
+  const others = (await allWallpapers($, prefs)).filter(one => one.id !== prefs.active)
+  const pick = others[Math.floor(Math.random() * others.length)]
+  if (pick) await applyWallpaper($, pick.id)
+}
+
 export async function removeWallpaper($: EngineInterface) {
   const prefs = await savePrefs($, old => ({ ...old, active: null }))
   await showTheme($, prefs)
   await setView($, { notice: null })
-  $.ui.toast('Wallpaper removed. Its settings are kept.')
+  $.ui.toast('Wallpaper turned off. Its settings are kept.')
 }
 
 export function toggleFavourite($: EngineInterface, id: string) {

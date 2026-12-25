@@ -1,12 +1,11 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { Prefs, Sort, View } from '../types'
-import { applyWallpaper, attempt, deleteWallpaper, removeWallpaper, renameWallpaper } from './actions'
+import { applyWallpaper, attempt, deleteWallpaper, openCatalogue, removeWallpaper, renameWallpaper } from './actions'
 import { allWallpapers, drawPreviews } from './art'
 import type { Wallpaper } from './art'
-import { addPanel, appearancePanel, customise, kitOf, picture } from './controls'
+import { addPanel, appearancePanel, customise, heart, kitOf, picture } from './controls'
 import type { PaneInput } from './controls'
-import { heart } from './sidebar'
 import { readPrefs, savePrefs, setView, readView } from './store'
 
 const NAV_COLUMNS = 24
@@ -54,18 +53,15 @@ export async function catalogue($: EngineInterface, e: PaneInput) {
   const list = sections(all, prefs)
   const isWide = e.props.bodyColumns >= 80
   const columns = isWide ? e.props.bodyColumns - NAV_COLUMNS - 3 : e.props.bodyColumns
-  const go = (category: string) =>
-    attempt($, async () => {
-      await setView($, { tab: 'wallpaper', selected: null, page: 0 })
-      await savePrefs($, old => ({ ...old, category }))
-    })
+  const go = (category: string) => attempt($, () => showSection($, category))
+  const isBrowsing = view.tab !== 'add' && view.tab !== 'settings'
 
   const nav = (
     <Box flexDirection="column" gap={0.5} width={NAV_COLUMNS} flexShrink={0}>
       <Button key="add" label="+ Add your own" variant="primary" onPress={() => setView($, { tab: 'add', selected: null })} />
       <Box flexDirection="column" gap={0.25} paddingTop={0.5}>
         {list.map(({ value, label, count }) => {
-          const isHere = view.tab === 'wallpaper' && prefs.category === value
+          const isHere = isBrowsing && prefs.category === value
           return (
             <Box key={`row-${value}`} justifyContent="space-between" gap={1}>
               <Button key={`nav-${value}`} plain label={label} onPress={() => go(value)}>
@@ -77,8 +73,8 @@ export async function catalogue($: EngineInterface, e: PaneInput) {
         })}
       </Box>
       <Box paddingTop={0.5}>
-        <Button key="nav-settings" plain label="Appearance" onPress={() => setView($, { tab: 'settings', selected: null })}>
-          <Text weight={view.tab === 'settings' ? 'semibold' : 'regular'} color={view.tab === 'settings' ? 'claude' : 'text'}>Appearance</Text>
+        <Button key="nav-settings" plain label="Settings" onPress={() => setView($, { tab: 'settings', selected: null })}>
+          <Text weight={view.tab === 'settings' ? 'semibold' : 'regular'} color={view.tab === 'settings' ? 'claude' : 'text'}>Settings</Text>
         </Button>
       </Box>
     </Box>
@@ -88,7 +84,7 @@ export async function catalogue($: EngineInterface, e: PaneInput) {
       <Button key="add" label="+ Add your own wallpaper" variant="primary" onPress={() => setView($, { tab: 'add', selected: null })} />
       <Box gap={1} alignItems="center" flexWrap="wrap">
         <Select key="category" label="Section" options={list.map(({ value, label, count }) => ({ value, label: `${label} (${count})` }))} value={prefs.category} onSelect={go} />
-        <Button key="nav-settings" plain label="Appearance" onPress={() => setView($, { tab: 'settings', selected: null })} />
+        <Button key="nav-settings" label="Settings" onPress={() => setView($, { tab: 'settings', selected: null })} />
       </Box>
     </Box>
   )
@@ -103,14 +99,35 @@ export async function catalogue($: EngineInterface, e: PaneInput) {
   return (
     <Box flexDirection={isWide ? 'row' : 'column'} gap={isWide ? 3 : 1} paddingX={isWide ? 1 : 0}>
       {isWide ? nav : narrowNav}
-      <Box flexDirection="column" flexGrow={1} flexShrink={1} {...(view.tab === 'wallpaper' ? {} : { width: Math.min(columns, 72) })}>{body}</Box>
+      <Box flexDirection="column" flexGrow={1} flexShrink={1} {...(isBrowsing ? {} : { width: Math.min(columns, 72) })}>{body}</Box>
+    </Box>
+  )
+}
+
+async function showSection($: EngineInterface, category: string) {
+  await setView($, { tab: 'browse', selected: null, page: 0 })
+  await savePrefs($, old => ({ ...old, category }))
+}
+
+/** The whole library inside the small menu, so finding a wallpaper never leaves it. */
+export async function browse($: EngineInterface, e: PaneInput, all: Wallpaper[], prefs: Prefs, view: View) {
+  const { Box, Button, Select } = kitOf($, e)
+  const columns = e.props.bodyColumns - 2
+  const selected = all.find(one => one.id === view.selected)
+  if (selected) return detail($, e, selected, prefs, view, columns)
+  const options = sections(all, prefs).map(({ value, label, count }) => ({ value, label: `${label} (${count})` }))
+  return (
+    <Box flexDirection="column" gap={1}>
+      <Select key="category" label="Show" options={options} value={prefs.category} onSelect={category => void attempt($, () => showSection($, category))} />
+      {await grid($, e, all, prefs, view, columns)}
+      <Box justifyContent="center"><Button key="library" plain dimColor label="Open in a large window ↗" onPress={() => attempt($, () => openCatalogue($))} /></Box>
     </Box>
   )
 }
 
 async function grid($: EngineInterface, e: PaneInput, all: Wallpaper[], prefs: Prefs, view: View, columns: number) {
   const { Box, Text, Button, Input, Select } = kitOf($, e)
-  const across = Math.min(4, Math.max(1, Math.floor(columns / 28)))
+  const across = columns < 56 ? 2 : Math.min(4, Math.floor(columns / 28))
   const perPage = Math.max(6, across * 3)
   const found = find(all, prefs, view.query)
   const pages = Math.max(1, Math.ceil(found.length / perPage))
@@ -151,11 +168,12 @@ async function grid($: EngineInterface, e: PaneInput, all: Wallpaper[], prefs: P
             <Button key={`open-${one.id}`} plain label={`Open ${one.title}`} onPress={() => setView($, { selected: one.id, searchField: { ...view.searchField, text: view.query } })}>
               {picture($, e, one, drawings[i])}
             </Button>
-            <Box justifyContent="space-between" gap={1}>
-              <Box flexDirection="column" flexShrink={1}>
-                <Text weight="medium" maxLines={1}>{one.title}</Text>
-                <Text dimColor size="footnote" maxLines={1}>{prefs.active === one.id ? 'On your wall now' : one.artist}</Text>
-              </Box>
+            <Box flexDirection="column">
+              <Text weight="medium" maxLines={1}>{one.title}</Text>
+              <Text dimColor size="footnote" maxLines={1}>{one.artist}</Text>
+            </Box>
+            <Box justifyContent="space-between" alignItems="center" gap={1}>
+              {prefs.active === one.id ? <Text color="claude">✓ In use</Text> : <Button key={`use-${one.id}`} label="Use" onPress={() => attempt($, () => applyWallpaper($, one.id))} />}
               {heart($, e, prefs, one)}
             </Box>
           </Box>
@@ -189,11 +207,11 @@ async function detail($: EngineInterface, e: PaneInput, one: Wallpaper, prefs: P
   )
   return (
     <Box flexDirection="column" gap={1}>
-      <Box><Button key="back" plain label="← Back" onPress={() => setView($, { selected: null })} /></Box>
+      <Box><Button key="back" label="← Back to all wallpapers" onPress={() => setView($, { selected: null })} /></Box>
       <Box flexDirection={isSplit ? 'row' : 'column'} gap={isSplit ? 3 : 1}>
         <Box flexDirection="column" gap={1} width={isSplit ? Math.floor(columns * 0.58) : '100%'} flexShrink={0}>
           {picture($, e, one, hero)}
-          <Box justifyContent="space-between" gap={1}>
+          <Box flexDirection={columns < 56 ? 'column' : 'row'} justifyContent="space-between" gap={1}>
             <Box flexDirection="column" flexShrink={1}>
               <Text size="title" weight="semibold">{one.title}</Text>
               <Text dimColor>{one.artist}</Text>
@@ -201,9 +219,9 @@ async function detail($: EngineInterface, e: PaneInput, one: Wallpaper, prefs: P
             <Box gap={1} alignItems="center" flexShrink={0}>
               {heart($, e, prefs, one)}
               {isActive ? (
-                <Button key="remove" label="Remove" onPress={() => attempt($, () => removeWallpaper($))} />
+                <Button key="remove" label="Turn off" onPress={() => attempt($, () => removeWallpaper($))} />
               ) : (
-                <Button key="apply" variant="primary" label="Apply" onPress={() => attempt($, () => applyWallpaper($, one.id))} />
+                <Button key="apply" variant="primary" label="Use this wallpaper" onPress={() => attempt($, () => applyWallpaper($, one.id))} />
               )}
             </Box>
           </Box>

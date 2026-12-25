@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
+import { BARE, withButton } from '../hooks/corner'
 import { decode, sniff } from '../hooks/engine/decode'
 import { GLYPHS, renderSvg } from '../hooks/engine/render'
 import type { RenderOptions, Source } from '../hooks/engine/render'
@@ -87,7 +88,7 @@ test('a scene keeps within its budget at the finest settings', () => {
   expect(svg.length <= 60_000).toBe(true)
 })
 
-test('density changes how much is drawn, and the default leaves most of it empty', () => {
+test('density changes how much is drawn, and a middling one leaves much of it empty', () => {
   const hills = moon()
   hills.frames[0]!.forEach((_, i, rgb) => (rgb[i] = 128 + 60 * Math.sin(i / 700) + 60 * Math.sin(i / 9000)))
   const count = (density: number) => glyphsIn(draw({ density }, {}, hills))
@@ -95,6 +96,29 @@ test('density changes how much is drawn, and the default leaves most of it empty
   expect(count(50)).toBeLessThan(count(90))
   const cells = 120 * Math.round((120 * 10) / 1.6 / 17)
   expect(count(50) / cells).toBeLessThan(0.6)
+})
+
+test('the whole picture is drawn, whatever its shape', () => {
+  for (const [width, height] of [[600, 150], [150, 600], [320, 200]] as const) {
+    // Dark all over but for a lit patch in each corner: a crop on any side would lose two.
+    const frame = new Uint8Array(width * height * 3)
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++)
+        if (Math.min(x, width - 1 - x) < 20 && Math.min(y, height - 1 - y) < 20) frame.fill(230, (y * width + x) * 3, (y * width + x) * 3 + 3)
+    const svg = draw({ motion: 'still' }, {}, { width, height, durationMs: 0, frames: [frame] })
+    const [, w, h] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg)!.map(Number)
+    expect(Math.abs(w! / h! / (width / height) - 1)).toBeLessThan(0.1)
+    const lines = [...svg.matchAll(/<text x="(\d+)" y="(\d+)" textLength="(\d+)"/g)].map(one => one.slice(1).map(Number))
+    for (const rows of [lines.filter(one => one[1]! < h! * 0.15), lines.filter(one => one[1]! > h! * 0.85)]) {
+      expect(Math.min(...rows.map(one => one[0]!)) / w!).toBeLessThan(0.05)
+      expect(Math.max(...rows.map(one => one[0]! + one[2]!)) / w!).toBeGreaterThan(0.95)
+    }
+  }
+})
+
+test('the button is safe to draw over any scene', () => {
+  expectSafe(withButton(BARE))
+  expectSafe(withButton(draw()))
 })
 
 test('a still wallpaper has no animation at all', () => {

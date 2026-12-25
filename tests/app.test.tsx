@@ -2,6 +2,7 @@ import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
+import { register } from '../hooks/register'
 import type { LibraryEntry, Prefs } from '../types'
 import { GIF, PNG, bytesOf, text } from './fixtures'
 
@@ -90,7 +91,9 @@ function machine(on: On, { stored, programs = {}, isDrawn = true, env = {} }: {
     if (e.text) seen.toasts.push(e.text)
     return { value: undefined }
   })
-  return { files, ...seen, prefs: () => kept.value as Prefs }
+  /** As another chat would. */
+  const change = (value: Prefs) => void (kept = { value, version: kept.version + 1 })
+  return { files, ...seen, change, prefs: () => kept.value as Prefs }
 }
 
 const start = ($: Engine) => $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -106,14 +109,14 @@ const BACKDROP = {
   props: { scene: 'wallpaper', plugin: 'wallpaper', glass: false },
 } as const
 
-test('a first session invites, and shows nothing behind the chat', async ($, on) => {
+test('a first session invites, and shows only the button', async ($, on) => {
   const { toasts, themes, prefs } = machine(on)
   await start($)
   expect(toasts.length).toBe(1)
-  expect(themes).toEqual([])
+  expect(themes).toMatchObject([{ backdrop: { glass: false } }])
   expect(prefs().hasWelcomed).toBe(true)
   const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
-  expect(await ui.find({ text: /Nothing on the wall yet/ })).toBeDefined()
+  expect(await ui.find({ text: /No wallpaper yet/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -148,7 +151,7 @@ test('applying, tuning, favouriting and removing all persist', async ($, on) => 
   expect(prefs().tweaks).toEqual({})
   await ui.press({ key: 'remove' })
   expect(prefs().active).toBe(null)
-  expect(themes.at(-1)).toBe(null)
+  expect(themes.at(-1)).toMatchObject({ backdrop: { glass: false } })
   await ui.unmount()
 })
 
@@ -183,7 +186,7 @@ test('without a slider, the two buttons do the same', async ($, on) => {
   await start($)
   const ui = await $.ui.mount({ ...SIDEBAR, surface: 'vscode' })
   await ui.press({ key: 'opacity-more' })
-  expect(prefs().tweaks.wave).toEqual({ opacity: 85 })
+  expect(prefs().tweaks.wave).toEqual({ opacity: 95 })
   await ui.unmount()
 })
 
@@ -203,7 +206,7 @@ test('the slider follows the pointer and tells the mod once, on release', async 
   await ui.key({ in: slider, key: 'left' })
   expect(prefs().tweaks.wave).toEqual({ density: 95 })
   await ui.press({ key: 'reset-group' })
-  expect((await ui.find({ in: slider, text: /50%/ }))).toBeDefined()
+  expect((await ui.find({ in: slider, text: /90%/ }))).toBeDefined()
   await ui.unmount()
 })
 
@@ -374,6 +377,75 @@ test('clearing the conversation keeps the wallpaper', async ($, on) => {
   await ui.unmount()
 })
 
+test('the button at the top right is drawn with a wallpaper or without, and gone when hidden', async ($, on) => {
+  const { prefs } = machine(on)
+  await start($)
+  const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  const source = async () => String((await ui.find({ type: 'Svg' }))?.props.source ?? '')
+  expect(await source()).toMatch(/>Wallpaper<\/text>/)
+  const menu = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  await menu.press({ key: 'pick-wave' })
+  expect(await source()).toMatch(/class="D"[\s\S]*>Wallpaper<\/text><\/g><\/svg><\/svg>$/)
+  await menu.press({ key: 'tab-settings' })
+  await menu.press({ key: 'appearance-launcher-hidden' })
+  expect(prefs().appearance.launcher).toBe('hidden')
+  expect(await source()).not.toMatch(/>Wallpaper</)
+  await menu.unmount()
+  await ui.unmount()
+})
+
+test('a click on the corner opens the menu, one elsewhere does nothing', async () => {
+  // The test engine raises no `ui.pointer`, so the hook itself is called, on an engine of three calls.
+  const hooks = new Map<string, Function>()
+  register(((event: string, ...rest: unknown[]) => hooks.set(event, rest.at(-1) as Function)) as never, {} as never)
+  const opened: string[] = []
+  const engine = {
+    state: { get: async () => ({ value: undefined, version: 0 }), set: async () => ({ isSet: true, version: 1 }) },
+    store: { get: async () => undefined },
+    ui: { panes: async () => [], open: async ({ id }: { id: string }) => (opened.push(id), { isPlaced: true }), toast: (text: string) => opened.push(text) },
+  }
+  const click = (x: number, y: number, scene = 'wallpaper') => hooks.get('ui.pointer')!(engine, { surface: 'desktop', scene, x, y }, () => ({}))
+  await click(0.5, 0.5)
+  await click(0.95, 0.06, 'another')
+  expect(opened).toEqual([])
+  await click(0.95, 0.06)
+  expect(opened).toEqual(['wallpaper'])
+})
+
+test('an open chat takes over the wallpaper another chat chose', async ($, on) => {
+  const { themes, prefs, change } = machine(on, { stored: { active: 'wave' } })
+  on('session.attach', (_, e) => ({ clientId: e.clientId }))
+  await start($)
+  const attach = () => $.session.attach({ surface: 'desktop', clientId: 'page' })
+  await attach()
+  expect(themes).toHaveLength(1) // nothing changed, nothing set
+  change({ ...prefs(), active: 'nebula' })
+  await attach()
+  expect(themes).toHaveLength(2)
+  const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  expect((await ui.find({ type: 'Svg' }))?.props.alt).toBe('Wallpaper: Señor Nebula')
+  await ui.unmount()
+})
+
+test('browsing and choosing happen inside the small menu', async ($, on) => {
+  const { opened, prefs } = machine(on)
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  await ui.press({ key: 'tab-browse' })
+  await ui.press({ key: 'use-nebula' })
+  expect(prefs().active).toBe('nebula')
+  await ui.press({ key: 'open-wave' })
+  await ui.press({ key: 'apply' })
+  expect(prefs().active).toBe('wave')
+  await ui.press({ key: 'tab-wallpaper' })
+  await ui.press({ key: 'surprise' })
+  expect(prefs().active).not.toBe('wave')
+  await ui.press({ key: 'preset-Vivid' })
+  expect(prefs().tweaks[prefs().active!]).toMatchObject({ opacity: 100, calm: 0 })
+  expect(opened).toEqual([])
+  await ui.unmount()
+})
+
 test('another plugin’s backdrop is left alone', async ($, on) => {
   machine(on, { stored: { active: 'wave' } })
   await start($)
@@ -383,7 +455,7 @@ test('another plugin’s backdrop is left alone', async ($, on) => {
 })
 
 test('the button opens the sidebar and closes it again', async ($, on) => {
-  const { open } = machine(on)
+  const { open } = machine(on, { stored: { appearance: { launcher: 'beside' } as never } })
   await start($)
   const beside = {
     plugin: 'wallpaper', component: 'BesidePrompt', requestId: 'beside', surface: 'desktop',
@@ -398,7 +470,7 @@ test('the button opens the sidebar and closes it again', async ($, on) => {
 })
 
 test('a cloud session gets a plain button and plain steps, never an element its page cannot run', async ($, on) => {
-  const { open, prefs } = machine(on, { stored: { active: 'wave' }, env: { CLAUDE_CODE_REMOTE: 'true' } })
+  const { open, prefs } = machine(on, { stored: { active: 'wave', appearance: { launcher: 'beside' } as never }, env: { CLAUDE_CODE_REMOTE: 'true' } })
   await start($)
   const band = await $.ui.mount({
     plugin: 'wallpaper', component: 'AbovePrompt', requestId: 'band', surface: 'desktop',
@@ -408,7 +480,7 @@ test('a cloud session gets a plain button and plain steps, never an element its 
   expect([...open]).toEqual(['wallpaper'])
   const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
   await ui.press({ key: 'opacity-more' })
-  expect(prefs().tweaks.wave).toEqual({ opacity: 85 })
+  expect(prefs().tweaks.wave).toEqual({ opacity: 95 })
   await band.unmount()
   await ui.unmount()
 })
@@ -423,7 +495,7 @@ test('the command opens, adds, removes and explains itself', async ($, on) => {
   expect([...open]).toEqual(['wallpaper', 'wallpaper-library'])
   expect(await say('add /pics/My cat_01.png')).toBe('My cat 01 is now your wallpaper.')
   expect(await say('add /nope')).toMatch(/There is no file/)
-  expect(await say('off')).toBe('Wallpaper removed.')
+  expect(await say('off')).toBe('Wallpaper turned off.')
   expect(await say('dance')).toMatch(/Try \/wallpaper/)
 })
 

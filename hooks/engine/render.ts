@@ -18,12 +18,12 @@ export type RenderOptions = {
 // One character cell is 10 by 17 units, so x and y stay short integers.
 const CELL_W = 10
 const CELL_H = 17
-const ASPECT = 16 / 10
+const INK_ROWS = 3
 const FONT = `Menlo,'Lucida Console','DejaVu Sans Mono',monospace` // every face here advances 0.6em
 
 /** Lightest mark first. `strokes` lets contours be drawn with directional marks. */
 export const GLYPHS: Record<string, { ramp: string; strokes: boolean }> = {
-  atmosphere: { ramp: '·.:~+*o', strokes: true },
+  atmosphere: { ramp: '·.:~+*o8#', strokes: true },
   dots: { ramp: '··•●', strokes: false },
   lines: { ramp: '·-~=≡', strokes: true },
   classic: { ramp: '.,:;ilcoO', strokes: true },
@@ -48,12 +48,12 @@ const noise = (x: number, y: number) => {
   return 0.6 * ign + 0.4 * hash(x, y)
 }
 
-/** Area-averages one frame, cropped by scale and position, into character cells. */
+/** Area-averages one frame into character cells: all of it, or the part that scale and position choose. */
 function sample(source: Source, frame: Uint8Array, cols: number, rows: number, s: WallpaperSettings): Grid {
   const { width: w, height: h } = source
   const zoom = 100 / s.scale
-  const cropW = Math.min(w, h * ASPECT) * zoom
-  const cropH = Math.min(h, w / ASPECT) * zoom
+  const cropW = w * zoom
+  const cropH = h * zoom
   const left = ((w - cropW) * s.positionX) / 100
   const top = ((h - cropH) * s.positionY) / 100
   const color = new Float32Array(cols * rows * 3)
@@ -111,43 +111,6 @@ function boxBlur(src: Float32Array, cols: number, rows: number, rx: number, ry: 
   return out
 }
 
-/** Splits the colours into at most `count` averages, widest box first. */
-function medianCut(colors: Rgb[], count: number): Rgb[] {
-  if (colors.length === 0) return []
-  const boxes = [colors]
-  while (boxes.length < count) {
-    let best = -1
-    let bestScore = 0
-    let axis = 0
-    boxes.forEach((box, i) => {
-      if (box.length < 2) return
-      for (let a = 0; a < 3; a++) {
-        let lo = 1
-        let hi = 0
-        for (const color of box) {
-          lo = Math.min(lo, color[a]!)
-          hi = Math.max(hi, color[a]!)
-        }
-        const score = (hi - lo) * Math.sqrt(box.length)
-        if (hi - lo > 0.02 && score > bestScore) {
-          best = i
-          bestScore = score
-          axis = a
-        }
-      }
-    })
-    if (best < 0) break
-    const box = boxes[best]!.sort((a, b) => a[axis]! - b[axis]!)
-    const half = box.length >> 1
-    boxes.splice(best, 1, box.slice(0, half), box.slice(half))
-  }
-  return boxes.map(box => {
-    const sum: Rgb = [0, 0, 0]
-    for (const color of box) for (let a = 0; a < 3; a++) sum[a]! += color[a]!
-    return sum.map(v => v / box.length) as Rgb
-  })
-}
-
 const hex = (color: Rgb) =>
   `#${color.map(v => Math.round(clamp(v) * 255).toString(16).padStart(2, '0')).join('')}`
 export const parseHex = (value: string): Rgb => {
@@ -176,11 +139,11 @@ function tint(color: Rgb, s: WallpaperSettings, l: number): Rgb {
   return mix([grey, grey, grey], color, s.saturation / 100).map(v => clamp(v)) as Rgb
 }
 
-type Mark = { glyph: string; color: Rgb; weight: number } | null
+type Mark = { glyph: string; weight: number } | null
 
 /** Decides, for every cell of one frame, whether a mark goes there and which. */
 function mark(grid: Grid, levels: [number, number], scheme: Scheme, s: WallpaperSettings): Mark[] {
-  const { cols, rows, color } = grid
+  const { cols, rows } = grid
   const set = s.glyphs === 'custom' && s.customGlyphs.trim() !== ''
     ? { ramp: s.customGlyphs, strokes: false }
     : (GLYPHS[s.glyphs] ?? GLYPHS.atmosphere!)
@@ -230,10 +193,7 @@ function mark(grid: Grid, levels: [number, number], scheme: Scheme, s: Wallpaper
       const turn = Math.round((((angle[at]! + Math.PI) % Math.PI) / Math.PI) * 4) % 4
       glyph = '|/-\\'[turn]!
     }
-    const l = tone[at]!
-    const base = tint([color[at * 3]!, color[at * 3 + 1]!, color[at * 3 + 2]!], s, l)
-    const lightness = scheme === 'dark' ? 0.4 + 0.52 * weight : 0.56 - 0.42 * weight
-    return { glyph, color: withLuma(base, lightness), weight }
+    return { glyph, weight }
   })
 }
 
@@ -242,55 +202,61 @@ const escapeXml = (text: string) => text.replace(/[&<>]/g, char => (char === '&'
 /** Neighbours that could spell a comment, `url(`, `data:` or `@import`, any of which the apps refuse in a scene. */
 const UNSAFE_PAIR = /\/\*|[a-z][(:]|@[a-z]/i
 
-type Cell = { glyph: string; ink: number } | null
-
-/** Writes cells as rows of text, a new span only where the colour changes. */
-function writeRows(cells: Cell[], cols: number, rows: number): string {
+/** Writes marks as one line of text per row, spaces and all, each row filled from the gradient `inks` drew for it. */
+function writeRows(marks: Mark[], cols: number, rows: number, scheme: Scheme): string {
   let out = ''
   for (let r = 0; r < rows; r++) {
     let line = ''
-    let run = ''
-    let start = 0
-    let ink = -1
-    let gap = 0
-    const flush = () => {
-      if (run !== '') line += `<tspan x="${start * CELL_W}" class="${String.fromCharCode(97 + ink)}">${escapeXml(run)}</tspan>`
-      run = ''
-    }
+    let from = -1
     for (let c = 0; c < cols; c++) {
-      const cell = cells[r * cols + c]
-      if (cell == null) {
-        gap++
+      const one = marks[r * cols + c]
+      if (one == null) {
+        if (from >= 0) line += ' '
         continue
       }
-      if (run !== '' && cell.ink === ink && gap <= 12 && run.length < 60 && !(gap === 0 && UNSAFE_PAIR.test(run.at(-1)! + cell.glyph))) {
-        run += ' '.repeat(gap) + cell.glyph
-      } else {
-        flush()
-        run = cell.glyph
-        start = c
-        ink = cell.ink
-      }
-      gap = 0
+      if (from < 0) from = c
+      line += UNSAFE_PAIR.test((line.at(-1) ?? '') + one.glyph) ? '·' : one.glyph
     }
-    flush()
-    if (line !== '') out += `<text y="${r * CELL_H + 13}">${line}</text>`
+    line = line.trimEnd()
+    // `textLength` holds every font to the grid.
+    if (line !== '') out += `<text x="${from * CELL_W}" y="${r * CELL_H + 13}" textLength="${[...line].length * CELL_W}" fill="url(#${scheme}${Math.floor(r / INK_ROWS)})">${escapeXml(line)}</text>`
   }
   return out
+}
+
+/** The marks' colours: a sideways gradient for every few rows, which costs far less than colouring each mark. */
+function inks(source: Source, scheme: Scheme, s: WallpaperSettings, cols: number, rows: number, levels: [number, number]): string {
+  const stops = Math.max(8, Math.min(24, Math.round(cols / 7)))
+  const bands = Math.ceil(rows / INK_ROWS)
+  const { color, luma } = sample(source, source.frames[source.frames.length >> 1]!, stops, bands, s)
+  let out = ''
+  for (let b = 0; b < bands; b++) {
+    out += `<linearGradient id="${scheme}${b}" gradientUnits="userSpaceOnUse" x2="${cols * CELL_W}">`
+    for (let c = 0; c < stops; c++) {
+      const at = b * stops + c
+      const l = clamp((luma[at]! - levels[0]) / Math.max(0.05, levels[1] - levels[0]))
+      const base = tint([color[at * 3]!, color[at * 3 + 1]!, color[at * 3 + 2]!], s, l)
+      out += `<stop offset="${((c + 0.5) / stops).toFixed(3).slice(1)}" stop-color="${hex(withLuma(base, scheme === 'dark' ? 0.6 + 0.38 * l : 0.12 + 0.36 * l))}"/>`
+    }
+    out += '</linearGradient>'
+  }
+  return `<defs>${out}</defs>`
 }
 
 /**
  * The picture's soft colour field. Each strip is a sideways gradient that ramps
  * in over the one above, which blends a small grid smoothly with no blur filter.
+ * It runs on past the picture's edges in their colours, to fill a window of any shape.
  */
 function wash(source: Source, scheme: Scheme, s: WallpaperSettings, ground: Rgb, width: number, height: number): string {
   if (s.glow === 0) return ''
-  const cols = 15
-  const rows = 10
+  const cols = 20
+  const rows = 13
   const grid = sample(source, source.frames[0]!, cols, rows, s)
   const name = `${scheme[0]}w`
   const step = height / (rows - 1)
   let defs = `<linearGradient id="${name}r" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${name}m" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#${name}r)"/></mask>`
+  const wide = `x="${-9 * width}" width="${19 * width}"`
   let strips = ''
   for (let r = 0; r < rows; r++) {
     let stops = ''
@@ -299,19 +265,19 @@ function wash(source: Source, scheme: Scheme, s: WallpaperSettings, ground: Rgb,
       const l = grid.luma[at]!
       const base = tint([grid.color[at * 3]!, grid.color[at * 3 + 1]!, grid.color[at * 3 + 2]!], s, l)
       // On a light page full-strength colour reads as candy, so it is muted there.
-      const color = scheme === 'dark' ? mix(ground, withLuma(base, 0.03 + 0.55 * l), 0.92) : mix(ground, withLuma(base, 0.6 + 0.36 * l), 0.5)
+      const color = scheme === 'dark' ? mix(ground, withLuma(base, 0.04 + 0.5 * l), 0.92) : mix(ground, withLuma(base, 0.6 + 0.36 * l), 0.5)
       stops += `<stop offset="${(c / (cols - 1)).toFixed(2)}" stop-color="${hex(color)}"/>`
     }
-    defs += `<linearGradient id="${name}${r}">${stops}</linearGradient>`
+    defs += `<linearGradient id="${name}${r}" gradientUnits="userSpaceOnUse" x2="${width}">${stops}</linearGradient>`
     const y = Math.round((r - 1) * step)
     strips += r === 0
-      ? `<rect width="${width}" height="${height}" fill="url(#${name}0)"/>`
-      : `<rect y="${y}" width="${width}" height="${Math.ceil(step) + 1}" fill="url(#${name}${r})" mask="url(#${name}m)"/><rect y="${Math.round(y + step)}" width="${width}" height="${Math.max(0, Math.ceil(height - y - step))}" fill="url(#${name}${r})"/>`
+      ? `<rect ${wide} y="${-9 * height}" height="${10 * height}" fill="url(#${name}0)"/>`
+      : `<rect ${wide} y="${y}" height="${Math.ceil(step) + 1}" fill="url(#${name}${r})" mask="url(#${name}m)"/><rect ${wide} y="${Math.round(y + step)}" height="${10 * height}" fill="url(#${name}${r})"/>`
   }
   return `<defs>${defs}</defs><g opacity="${s.glow / 100}">${strips}</g>`
 }
 
-function drawScheme(source: Source, scheme: Scheme, cols: number, rows: number, inks: number, o: RenderOptions) {
+function drawScheme(source: Source, scheme: Scheme, cols: number, rows: number, o: RenderOptions) {
   const s = o.settings
   const isPlaying = !o.isStill && s.motion === 'play' && source.frames.length > 1
   const frames = isPlaying ? source.frames : source.frames.slice(0, 1)
@@ -320,32 +286,16 @@ function drawScheme(source: Source, scheme: Scheme, cols: number, rows: number, 
   const levels: [number, number] = [quantile(allLuma, 0.02), quantile(allLuma, 0.98)]
   const marks = grids.map(grid => mark(grid, levels, scheme, s))
 
-  const drawn = marks.flatMap(frame => frame.filter(one => one !== null).map(one => [...one.color] as Rgb))
-  const palette = medianCut(drawn, inks)
-  const far = (a: Rgb, b: Rgb) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2
-  const cells = marks.map(frame => {
-    let last = -1
-    return frame.map((one, at): Cell => {
-      if (at % cols === 0) last = -1
-      if (one === null) return null
-      let ink = 0
-      for (let i = 1; i < palette.length; i++) if (far(one.color, palette[i]!) < far(one.color, palette[ink]!)) ink = i
-      // Stay with the neighbour's colour when it is nearly as close: fewer spans, calmer rows.
-      if (last >= 0 && far(one.color, palette[last]!) < far(one.color, palette[ink]!) * 1.6 + 0.006) ink = last
-      last = ink
-      return { glyph: one.glyph, ink }
-    })
-  })
-
-  const average = medianCut(drawn, 1)[0] ?? [0.5, 0.5, 0.5]
+  const { color } = sample(source, source.frames[0]!, 1, 1, s)
+  const average: Rgb = [color[0]!, color[1]!, color[2]!]
   const ground = mix(scheme === 'dark' ? [0.055, 0.06, 0.075] : [0.965, 0.96, 0.95], withLuma(average, scheme === 'dark' ? 0.07 : 0.93), 0.5)
 
   let art = ''
   if (isPlaying) {
-    const same = cells[0]!.map((cell, at) => cells.every(frame => frame[at]?.glyph === cell?.glyph && frame[at]?.ink === cell?.ink))
-    art = writeRows(cells[0]!.map((cell, at) => (same[at] ? cell : null)), cols, rows)
-    cells.forEach((frame, i) => {
-      art += `<g class="f f${i}">${writeRows(frame.map((cell, at) => (same[at] ? null : cell)), cols, rows)}</g>`
+    const same = marks[0]!.map((one, at) => marks.every(frame => frame[at]?.glyph === one?.glyph))
+    art = writeRows(marks[0]!.map((one, at) => (same[at] ? one : null)), cols, rows, scheme)
+    marks.forEach((frame, i) => {
+      art += `<g class="f f${i}">${writeRows(frame.map((one, at) => (same[at] ? null : one)), cols, rows, scheme)}</g>`
     })
   } else if (!o.isStill && s.motion === 'shimmer') {
     // A few bright marks breathe in three groups; the rest never repaints.
@@ -355,11 +305,11 @@ function drawScheme(source: Source, scheme: Scheme, cols: number, rows: number, 
       return one != null && one.weight > 0.35 && h < 0.09 ? 1 + Math.floor((h / 0.09) * 3) : 0
     }
     for (let g = 0; g < 4; g++) {
-      const layer = writeRows(cells[0]!.map((cell, at) => (group(at) === g ? cell : null)), cols, rows)
+      const layer = writeRows(marks[0]!.map((one, at) => (group(at) === g ? one : null)), cols, rows, scheme)
       art += g === 0 ? layer : `<g class="s s${g}">${layer}</g>`
     }
   } else {
-    art = writeRows(cells[0]!, cols, rows)
+    art = writeRows(marks[0]!, cols, rows, scheme)
   }
 
   const width = cols * CELL_W
@@ -367,13 +317,10 @@ function drawScheme(source: Source, scheme: Scheme, cols: number, rows: number, 
   const calm = s.calm / 100
   const veil = calm === 0 ? '' : `<defs><linearGradient id="${scheme}v">${[0, 0.28, 0.72, 1]
     .map((at, i) => `<stop offset="${at}" stop-color="${hex(ground)}" stop-opacity="${i === 0 || i === 3 ? 0 : calm}"/>`)
-    .join('')}</linearGradient></defs><rect width="${width}" height="${height}" fill="url(#${scheme}v)"/>`
+    .join('')}</linearGradient></defs><rect width="100%" height="100%" fill="url(#${scheme}v)"/>`
 
   const scope = scheme === 'dark' ? 'D' : 'L'
-  return {
-    css: palette.map((color, i) => `.${scope} .${String.fromCharCode(97 + i)}{fill:${hex(color)}}`).join(''),
-    body: `<g class="${scope}"><rect width="${width}" height="${height}" fill="${hex(ground)}"/><g opacity="${s.opacity / 100}">${wash(source, scheme, s, ground, width, height)}<g class="m">${art}</g></g>${veil}</g>`,
-  }
+  return `<g class="${scope}"><rect width="100%" height="100%" fill="${hex(ground)}"/><svg viewBox="0 0 ${width} ${height}" overflow="visible" opacity="${s.opacity / 100}">${wash(source, scheme, s, ground, width, height)}${inks(source, scheme, s, cols, rows, levels)}<g class="m">${art}</g></svg>${veil}</g>`
 }
 
 function motionCss(source: Source, o: RenderOptions): string {
@@ -403,15 +350,14 @@ function motionCss(source: Source, o: RenderOptions): string {
 export function renderSvg(original: Source, options: RenderOptions): string {
   let source = original
   let columns = options.columns
-  let inks = 14
   for (;;) {
     const cols = Math.round(columns)
-    const rows = Math.round((cols * CELL_W) / ASPECT / CELL_H)
-    const parts = options.schemes.map(scheme => drawScheme(source, scheme, cols, rows, inks, options))
+    const rows = Math.max(1, Math.round((cols * CELL_W * source.height) / source.width / CELL_H))
+    const parts = options.schemes.map(scheme => drawScheme(source, scheme, cols, rows, options))
     const both = options.schemes.length > 1
       ? '.L{display:none}@media(prefers-color-scheme:light){.L{display:inline}.D{display:none}}'
       : ''
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols * CELL_W} ${rows * CELL_H}" preserveAspectRatio="xMidYMid slice"><style>text{font:16.6px ${FONT};white-space:pre}${both}${parts.map(p => p.css).join('')}${motionCss(source, options)}</style>${parts.map(p => p.body).join('')}</svg>`
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><style>text{font:16.6px ${FONT};white-space:pre}${both}${motionCss(source, options)}</style>${parts.join('')}</svg>`
     if (svg.length <= options.budget || cols <= 24) return svg
     // A busy clip keeps a readable grid by giving up frames first.
     if (options.settings.motion === 'play' && !options.isStill && source.frames.length > 6 && cols * Math.sqrt(options.budget / svg.length) < 80) {
@@ -420,6 +366,5 @@ export function renderSvg(original: Source, options: RenderOptions): string {
     }
     // Length grows with area: step straight to the size that should fit.
     columns = Math.max(24, cols * Math.min(0.95, Math.sqrt(options.budget / svg.length)))
-    inks = Math.max(6, inks - 2)
   }
 }
