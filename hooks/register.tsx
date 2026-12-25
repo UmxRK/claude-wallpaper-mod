@@ -1,4 +1,4 @@
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { Appearance, WallpaperSettings } from '../types'
 import {
@@ -11,6 +11,16 @@ import { APPEARANCE_RANGES, RANGES } from './settings'
 import { sidebar } from './sidebar'
 import { loadPrefs, readPrefs, savePrefs, setView, readView } from './store'
 
+/** Brings the saved settings into the session, and the wallpaper with them. */
+async function begin($: EngineInterface) {
+  const prefs = await loadPrefs($)
+  const isCloud = (await $.env.get('CLAUDE_CODE_REMOTE')) === 'true'
+  // An import that was running ended with the module that ran it.
+  await setView($, { import: { phase: 'idle', message: '' }, hasClients: !isCloud })
+  if (prefs.active !== null) await showTheme($, prefs)
+  return prefs
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
@@ -20,16 +30,18 @@ export const register: Register = on => {
       argumentHint: '[library | add <file> | off]',
       immediate: true,
     })
-    const prefs = await loadPrefs($)
-    // An import that was running ended with the module that ran it.
-    const isCloud = (await $.env.get('CLAUDE_CODE_REMOTE')) === 'true'
-    await setView($, { import: { phase: 'idle', message: '' }, hasClients: !isCloud })
-    if (prefs.active !== null) await showTheme($, prefs)
+    const prefs = await begin($)
     if (!prefs.hasWelcomed && e.isInteractive) {
       $.ui.toast('Wallpapers are ready. Press ◢◣ Wallpaper, or type /wallpaper.')
       await savePrefs($, old => ({ ...old, hasWelcomed: true }))
     }
     return started
+  })
+
+  // These three empty the session's state, and with it the wallpaper, until it is read again.
+  on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e, next) => {
+    await begin($)
+    return next(e)
   })
 
   on('command.run', { command: 'wallpaper' }, async ($, e) => {

@@ -8,17 +8,23 @@ Living wallpapers behind your conversation, drawn as sparse, atmospheric charact
 
 ## Install
 
-**Desktop app.** Open **Plugins**, choose **Add**, then add the marketplace `UmxRK/claude-wallpaper-mod` and install **wallpaper** from it. Searching the directory does not find it, because it is not listed there. Start a new session afterwards. The app adds it to your claude.ai account, which cloud sessions load too, though a cloud session does not always show what a mod draws.
-
-**Terminal.** Use this for the terminal and for the desktop app's local sessions on the same computer:
+**Sessions on your computer** (desktop app or terminal, macOS and Linux). Run this in a terminal; run it again to update:
 
 ```bash
-claude plugin marketplace add UmxRK/claude-wallpaper-mod
+mkdir -p ~/.claude/skills/wallpaper && curl -fsSL https://github.com/UmxRK/claude-wallpaper-mod/archive/HEAD.tar.gz | tar -xz --strip-components 1 -C ~/.claude/skills/wallpaper
 ```
 
+To remove it, delete `~/.claude/skills/wallpaper`.
+
+**Cloud sessions.** Download the repository as a zip, then in **Settings > Plugins** choose **Add > Upload plugin**. A cloud session does not always show what a mod draws.
+
+**As a plugin**, where the `claude` command is installed:
+
 ```bash
-claude plugin install wallpaper@claude-wallpaper-mod
+claude plugin install wallpaper --marketplace UmxRK/claude-wallpaper-mod
 ```
+
+Then start a new session and send a first message. The button and `/wallpaper` arrive with the session, so the empty New session screen shows neither.
 
 To try a local copy instead, clone the repository and run `claude --plugin-dir <folder>`.
 

@@ -364,6 +364,16 @@ test('a restart brings the wallpaper back, in both apps that draw one', async ($
   }
 })
 
+test('clearing the conversation keeps the wallpaper', async ($, on) => {
+  const { themes } = machine(on, { stored: { active: 'wave' } })
+  on('classic.SessionStart', () => ({}))
+  await $.classic.SessionStart({ source: 'clear' }) // nothing was read before it, as after a clear
+  expect(themes).toHaveLength(1)
+  const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  expect(await ui.find({ type: 'Svg' })).toBeDefined()
+  await ui.unmount()
+})
+
 test('another plugin’s backdrop is left alone', async ($, on) => {
   machine(on, { stored: { active: 'wave' } })
   await start($)
