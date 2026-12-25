@@ -66,8 +66,8 @@ export const RANGES = {
 } satisfies Partial<Record<keyof WallpaperSettings, Range>>
 
 export const APPEARANCE_RANGES = {
-  blur: { label: 'Blur', min: 0, max: 64, step: 2, unit: 'px' },
-  panelOpacity: percent('Panel opacity', 20),
+  blur: { label: 'Blur strength', min: 0, max: 64, step: 2, unit: 'px' },
+  panelOpacity: percent('Blur darkness', 20),
 } satisfies Partial<Record<keyof Appearance, Range>>
 
 export const CHOICES = {

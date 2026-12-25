@@ -104,9 +104,10 @@ async function loadSource($: EngineInterface, wallpaper: Wallpaper): Promise<Sou
 const schemesOf = (prefs: Prefs): Scheme[] =>
   prefs.appearance.scheme === 'auto' ? ['dark', 'light'] : [prefs.appearance.scheme]
 
-/** The person's motion setting, applied over the wallpaper's own. */
-function paced(settings: WallpaperSettings, prefs: Prefs): WallpaperSettings {
-  const { motion } = prefs.appearance
+/** What the person set for every wallpaper, applied over this one's own. */
+function paced(own: WallpaperSettings, prefs: Prefs): WallpaperSettings {
+  const { motion, isFrosted } = prefs.appearance
+  const settings = isFrosted ? own : { ...own, calm: 0 }
   return motion === 'off' ? { ...settings, motion: 'still' } : motion === 'gentle' ? { ...settings, speed: settings.speed / 2 } : settings
 }
 

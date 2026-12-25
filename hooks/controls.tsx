@@ -72,6 +72,12 @@ function choiceRow(ui: Kit, field: string, label: string, options: Choice[], val
   )
 }
 
+function toggle($: EngineInterface, ui: Kit, { appearance }: Prefs, field: 'isFrosted' | 'isFading', label: string) {
+  return choiceRow(ui, field, label, [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], appearance[field] ? 'on' : 'off', value =>
+    void attempt($, () => setAppearance($, { [field]: value === 'on' })),
+  )
+}
+
 function inkRow(ui: Kit, field: string, label: string, value: string, set: (value: string) => void) {
   const { Box, Text, Button, Input } = ui
   return (
@@ -120,6 +126,7 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
           ))}
         </Box>
       </Box>
+      {toggle($, ui, prefs, 'isFrosted', 'Blur behind the text')}
       <Box columnGap={1.5} flexWrap="wrap">
         {(Object.keys(GROUPS) as Group[]).map(key => (
           <Button key={`group-${key}`} plain label={GROUPS[key].label} onPress={() => setView($, { group: key })}>
@@ -129,7 +136,7 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
           </Button>
         ))}
       </Box>
-      {view.group === 'look' && [range('opacity'), range('brightness'), range('contrast'), range('glow'), range('calm')]}
+      {view.group === 'look' && [range('opacity'), range('brightness'), range('contrast'), range('glow'), prefs.appearance.isFrosted && range('calm')]}
       {view.group === 'colour' && [
         choice('colorMode', 'Colour'),
         now.colorMode === 'original' ? range('saturation') : ink('colorA', now.colorMode === 'mono' ? 'Ink' : 'Highlights'),
@@ -238,19 +245,15 @@ export function appearancePanel($: EngineInterface, e: PaneInput, prefs: Prefs, 
     rangeRow($, e, view.hasClients, 'appearance', field, APPEARANCE_RANGES[field], appearance[field], value => set({ [field]: value }))
   const choice = (field: keyof typeof APPEARANCE_CHOICES, label: string) =>
     choiceRow(ui, `appearance-${field}`, label, APPEARANCE_CHOICES[field], appearance[field], value => set({ [field]: value }))
-  const toggle = (field: 'isFrosted' | 'isFading', label: string) =>
-    choiceRow(ui, field, label, [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], appearance[field] ? 'on' : 'off', value =>
-      set({ [field]: value === 'on' }),
-    )
   return (
     <Box flexDirection="column" gap={1}>
       <Text size="heading" weight="semibold">Settings for every wallpaper</Text>
-      {toggle('isFrosted', 'Frosted glass panels')}
-      {appearance.isFrosted && [range('blur'), range('panelOpacity'), choice('tint', 'Glass tint')]}
+      {toggle($, ui, prefs, 'isFrosted', 'Blur behind the text')}
+      {appearance.isFrosted && [range('blur'), range('panelOpacity'), choice('tint', 'Blur tint')]}
       {choice('sidebar', 'Menu background')}
       {choice('scheme', 'Light or dark')}
       {choice('motion', 'Animation')}
-      {toggle('isFading', 'Fade in a new wallpaper')}
+      {toggle($, ui, prefs, 'isFading', 'Fade in a new wallpaper')}
       {choice('launcher', 'Where the Wallpaper button is')}
       <Box gap={1} flexWrap="wrap">
         <Button key="reset-appearance" label="Reset these settings" onPress={() => attempt($, () => resetAppearance($))} />

@@ -24,7 +24,7 @@ To remove it, delete `~/.claude/skills/wallpaper`.
 claude plugin install wallpaper --marketplace UmxRK/claude-wallpaper-mod
 ```
 
-Then start a new chat and send a first message. The button, your wallpaper and `/wallpaper` arrive with it: the app runs no mod on the empty New session screen. A chat that was already open picks the mod up when the app restarts.
+Then start a new chat and send a first message. The button, your wallpaper and `/wallpaper` arrive with it: the app runs no mod on the empty New session screen. To see your wallpaper without asking Claude anything, send `/wallpaper` as the first message: the mod answers it, not the model. A chat that was already open picks the mod up when the app restarts.
 
 To try a local copy instead, clone the repository and run `claude --plugin-dir <folder>`.
 
@@ -43,7 +43,7 @@ Click **Wallpaper** at the top right of the chat, or type a command:
 
 - **Current.** The wallpaper that is on, one-press styles (Subtle, Balanced, Vivid), every setting, and your favourites and recent ones. *Surprise me* picks one for you.
 - **Browse all.** The whole library inside the small menu: sections, search, sorting, favourites, and each picture's artist, source and licence. It also opens in a large window.
-- **Settings.** Frosted glass, blur, panel opacity and tint, light or dark, animation, and where the button is.
+- **Settings.** The blur behind the text (on or off, strength, darkness and tint), light or dark, animation, and where the button is.
 
 Everything you set is kept across restarts and shared by all your chats. One that is already open takes over a change when you go back to it or send a message.
 

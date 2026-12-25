@@ -31,7 +31,8 @@ export async function showTheme($: EngineInterface, { active, appearance }: Pref
   const result = await $.theme.set({
     backdrop: {
       scene: SCENE,
-      glass: active !== null && isFrosted && { blur, opacity: panelOpacity / 100, ...(tint === 'auto' ? {} : { tint }) },
+      // Clear glass, not `false`: that would leave the panels to the app, its own band behind the text among them.
+      glass: active !== null && (isFrosted ? { blur, opacity: panelOpacity / 100, ...(tint === 'auto' ? {} : { tint }) } : { blur: 0, opacity: 0 }),
     },
     ...(scheme === 'auto' || active === null ? {} : { overrideColorScheme: scheme }),
   })
