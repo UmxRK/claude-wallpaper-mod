@@ -1,0 +1,1777 @@
+[
+  {
+    "id": "great-wave",
+    "title": "The Great Wave off Kanagawa",
+    "artist": "Katsushika Hokusai",
+    "category": "Landscapes",
+    "tags": [
+      "sea",
+      "wave",
+      "fuji",
+      "ukiyo-e",
+      "japan",
+      "classic"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/960px-Tsunami_by_hokusai_19th_century.jpg",
+    "crop": [
+      0.02,
+      0.02,
+      0.02,
+      0.02
+    ]
+  },
+  {
+    "id": "red-fuji",
+    "title": "Red Fuji (South Wind, Clear Sky)",
+    "artist": "Katsushika Hokusai",
+    "category": "Landscapes",
+    "tags": [
+      "mountain",
+      "ukiyo-e",
+      "japan",
+      "classic"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1930.189",
+    "image": "https://openaccess-cdn.clevelandart.org/1930.189/1930.189_web.jpg",
+    "crop": [
+      0.035,
+      0.05,
+      0.035,
+      0.05
+    ]
+  },
+  {
+    "id": "rain-below-the-mountain",
+    "title": "Rain Below the Mountain",
+    "artist": "Katsushika Hokusai",
+    "category": "Landscapes",
+    "tags": [
+      "fuji",
+      "storm",
+      "lightning",
+      "ukiyo-e",
+      "japan"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1940.1002",
+    "image": "https://openaccess-cdn.clevelandart.org/1940.1002/1940.1002_web.jpg",
+    "crop": [
+      0.035,
+      0.05,
+      0.035,
+      0.05
+    ]
+  },
+  {
+    "id": "twilight-in-the-wilderness",
+    "title": "Twilight in the Wilderness",
+    "artist": "Frederic Edwin Church",
+    "category": "Landscapes",
+    "tags": [
+      "sunset",
+      "lake",
+      "painting",
+      "america"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1965.233",
+    "image": "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_web.jpg",
+    "crop": [
+      0.01,
+      0.01,
+      0.01,
+      0.02
+    ]
+  },
+  {
+    "id": "sierra-nevada",
+    "title": "Among the Sierra Nevada",
+    "artist": "Albert Bierstadt",
+    "category": "Landscapes",
+    "tags": [
+      "mountains",
+      "lake",
+      "light",
+      "painting",
+      "america"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Albert_Bierstadt_-_Among_the_Sierra_Nevada,_California_-_Google_Art_Project.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Albert_Bierstadt_-_Among_the_Sierra_Nevada%2C_California_-_Google_Art_Project.jpg/960px-Albert_Bierstadt_-_Among_the_Sierra_Nevada%2C_California_-_Google_Art_Project.jpg"
+  },
+  {
+    "id": "kde-altai",
+    "title": "Altai",
+    "artist": "Alesya Khoteeva",
+    "category": "Landscapes",
+    "tags": [
+      "mountains",
+      "lake",
+      "flat",
+      "blue",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Altai",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Altai/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-mountain",
+    "title": "Mountain",
+    "artist": "Andy Betts",
+    "category": "Landscapes",
+    "tags": [
+      "peak",
+      "snow",
+      "night",
+      "calm",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Mountain",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Mountain/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-eveningglow",
+    "title": "Evening Glow",
+    "artist": "Ian Hex",
+    "category": "Landscapes",
+    "tags": [
+      "boats",
+      "lake",
+      "sunset",
+      "photo",
+      "kde",
+      "plasma"
+    ],
+    "license": "LGPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/EveningGlow",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/EveningGlow/contents/images/2560x1600.jxl"
+  },
+  {
+    "id": "schroon-mountain",
+    "title": "Schroon Mountain after a Storm",
+    "artist": "Thomas Cole",
+    "category": "Landscapes",
+    "tags": [
+      "autumn",
+      "mountains",
+      "painting",
+      "america"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1917.1335",
+    "image": "https://openaccess-cdn.clevelandart.org/1917.1335/1917.1335_web.jpg"
+  },
+  {
+    "id": "water-lilies",
+    "title": "Water Lilies (Agapanthus)",
+    "artist": "Claude Monet",
+    "category": "Nature",
+    "tags": [
+      "pond",
+      "flowers",
+      "impressionism",
+      "painting"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1960.81",
+    "image": "https://openaccess-cdn.clevelandart.org/1960.81/1960.81_web.jpg"
+  },
+  {
+    "id": "large-plane-trees",
+    "title": "The Large Plane Trees",
+    "artist": "Vincent van Gogh",
+    "category": "Nature",
+    "tags": [
+      "autumn",
+      "trees",
+      "street",
+      "painting"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1947.209",
+    "image": "https://openaccess-cdn.clevelandart.org/1947.209/1947.209_web.jpg"
+  },
+  {
+    "id": "tiger-and-buffalo",
+    "title": "Fight Between a Tiger and a Buffalo",
+    "artist": "Henri Rousseau",
+    "category": "Nature",
+    "tags": [
+      "jungle",
+      "animals",
+      "green",
+      "painting"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1949.186",
+    "image": "https://openaccess-cdn.clevelandart.org/1949.186/1949.186_web.jpg"
+  },
+  {
+    "id": "kde-path",
+    "title": "Path",
+    "artist": "Risto Saukonpää",
+    "category": "Nature",
+    "tags": [
+      "forest",
+      "trail",
+      "pines",
+      "green",
+      "kde",
+      "plasma"
+    ],
+    "license": "LGPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Path",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Path/contents/images/2560x1600.jxl"
+  },
+  {
+    "id": "kde-fallenleaf",
+    "title": "Fallen Leaf",
+    "artist": "Martin Klapetek",
+    "category": "Nature",
+    "tags": [
+      "autumn",
+      "leaf",
+      "photo",
+      "orange",
+      "kde",
+      "plasma"
+    ],
+    "license": "LGPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/FallenLeaf",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/FallenLeaf/contents/images/2560x1600.jxl"
+  },
+  {
+    "id": "kde-onestandsout",
+    "title": "One Stands Out",
+    "artist": "Risto Saukonpää",
+    "category": "Nature",
+    "tags": [
+      "moss",
+      "green",
+      "photo",
+      "kde",
+      "plasma"
+    ],
+    "license": "LGPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/OneStandsOut",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/OneStandsOut/contents/images/2560x1600.jxl"
+  },
+  {
+    "id": "kde-sub-arctic",
+    "title": "Sub-Arctic",
+    "artist": "Krystian Zajdel",
+    "category": "Nature",
+    "tags": [
+      "snow",
+      "trees",
+      "green",
+      "winter",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Sub-Arctic",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Sub-Arctic/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "cryptomeria-avenue",
+    "title": "Cryptomeria Avenue",
+    "artist": "Yoshida Hiroshi",
+    "category": "Nature",
+    "tags": [
+      "forest",
+      "dusk",
+      "woodblock",
+      "japan"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/2016.80",
+    "image": "https://openaccess-cdn.clevelandart.org/2016.80/2016.80_web.jpg",
+    "crop": [
+      0.1,
+      0.1,
+      0.1,
+      0.35
+    ]
+  },
+  {
+    "id": "himeji-castle",
+    "title": "Himeji Castle",
+    "artist": "Reggaeman",
+    "category": "Architecture",
+    "tags": [
+      "japan",
+      "castle",
+      "white"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Himeji_Castle_The_Keep_Towers.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Himeji_Castle_The_Keep_Towers.jpg/960px-Himeji_Castle_The_Keep_Towers.jpg"
+  },
+  {
+    "id": "taj-mahal",
+    "title": "Taj Mahal",
+    "artist": "Yann; edited by Jim Carter",
+    "category": "Architecture",
+    "tags": [
+      "india",
+      "marble",
+      "dome"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/960px-Taj_Mahal_%28Edited%29.jpeg"
+  },
+  {
+    "id": "colosseum",
+    "title": "Colosseum",
+    "artist": "FeaturedPics",
+    "category": "Architecture",
+    "tags": [
+      "rome",
+      "italy",
+      "ruin"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/960px-Colosseo_2020.jpg"
+  },
+  {
+    "id": "neuschwanstein",
+    "title": "Neuschwanstein Castle",
+    "artist": "Thomas Wolf, www.foto-tw.de",
+    "category": "Architecture",
+    "tags": [
+      "germany",
+      "castle",
+      "forest"
+    ],
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_2013.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Schloss_Neuschwanstein_2013.jpg/960px-Schloss_Neuschwanstein_2013.jpg"
+  },
+  {
+    "id": "sagrada-familia",
+    "title": "Sagrada Família Vault",
+    "artist": "SBA73",
+    "category": "Architecture",
+    "tags": [
+      "barcelona",
+      "gaudi",
+      "ceiling",
+      "symmetry"
+    ],
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sagrada_Familia_nave_roof_detail.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Sagrada_Familia_nave_roof_detail.jpg/960px-Sagrada_Familia_nave_roof_detail.jpg"
+  },
+  {
+    "id": "hagia-sophia",
+    "title": "Hagia Sophia",
+    "artist": "Arild Vågen",
+    "category": "Architecture",
+    "tags": [
+      "istanbul",
+      "dome",
+      "minaret"
+    ],
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/960px-Hagia_Sophia_Mars_2013.jpg"
+  },
+  {
+    "id": "mont-saint-michel",
+    "title": "Mont Saint-Michel at Night",
+    "artist": "Ddymock",
+    "category": "Architecture",
+    "tags": [
+      "france",
+      "abbey",
+      "island",
+      "night"
+    ],
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mont_Saint-Michel_at_night.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Mont_Saint-Michel_at_night.jpg/960px-Mont_Saint-Michel_at_night.jpg"
+  },
+  {
+    "id": "fushimi-inari",
+    "title": "Fushimi Inari Torii",
+    "artist": "Hyppolyte de Saint-Rambert",
+    "category": "Architecture",
+    "tags": [
+      "kyoto",
+      "japan",
+      "shrine",
+      "gates",
+      "red"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fushimi_Inari_Taisha_Senbon_Torii.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Fushimi_Inari_Taisha_Senbon_Torii.jpg/960px-Fushimi_Inari_Taisha_Senbon_Torii.jpg"
+  },
+  {
+    "id": "brooklyn-bridge",
+    "title": "Brooklyn Bridge",
+    "artist": "Postdlf",
+    "category": "Architecture",
+    "tags": [
+      "new",
+      "york",
+      "bridge",
+      "city"
+    ],
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_Postdlf.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Brooklyn_Bridge_Postdlf.jpg/960px-Brooklyn_Bridge_Postdlf.jpg"
+  },
+  {
+    "id": "pepper-the-rendezvous",
+    "title": "The Rendezvous",
+    "artist": "David Revoy",
+    "category": "Anime & Illustration",
+    "tags": [
+      "autumn",
+      "tree",
+      "witch",
+      "mountains",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2018-03-30_The-rendezvous_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-castle-on-pillars",
+    "title": "Castle on Pillars",
+    "artist": "David Revoy",
+    "category": "Anime & Illustration",
+    "tags": [
+      "castle",
+      "sky",
+      "fantasy",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2020-08-07_Episode-27-page-1_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-the-after-rain-smell",
+    "title": "The After-Rain Smell",
+    "artist": "David Revoy",
+    "category": "Anime & Illustration",
+    "tags": [
+      "alley",
+      "lamps",
+      "street",
+      "rain",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2023-01-09_The-after-rain-smell_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-autumn-run",
+    "title": "Autumn Run",
+    "artist": "David Revoy",
+    "category": "Anime & Illustration",
+    "tags": [
+      "meadow",
+      "yellow",
+      "trees",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2020-09-06_Autumn-Run_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-the-fairy-fir-tree",
+    "title": "The Fairy Fir Tree",
+    "artist": "David Revoy",
+    "category": "Anime & Illustration",
+    "tags": [
+      "winter",
+      "snow",
+      "forest",
+      "night",
+      "cat",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2020-12-21_The-fairy-fir-tree_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-volcano-harbour",
+    "title": "Volcano Harbour",
+    "artist": "David Revoy",
+    "category": "Anime & Illustration",
+    "tags": [
+      "ship",
+      "sea",
+      "island",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2022-05-31_Episode-37-page-1_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-the-library",
+    "title": "The Library",
+    "artist": "David Revoy",
+    "category": "Anime & Illustration",
+    "tags": [
+      "books",
+      "witch",
+      "study",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2018-05-22_Episode-25-page-9_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-rain-city",
+    "title": "Rain City",
+    "artist": "David Revoy",
+    "category": "Anime & Illustration",
+    "tags": [
+      "umbrella",
+      "rain",
+      "city",
+      "sepia",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2022-12-06_Rain-City_by-David-Revoy.jpg"
+  },
+  {
+    "id": "kde-scarlettree",
+    "title": "Scarlet Tree",
+    "artist": "axo1otl",
+    "category": "Anime & Illustration",
+    "tags": [
+      "tree",
+      "sunset",
+      "clouds",
+      "flat",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/ScarletTree",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/ScarletTree/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-safelanding",
+    "title": "Safe Landing",
+    "artist": "Louis Durrant",
+    "category": "Anime & Illustration",
+    "tags": [
+      "rocket",
+      "meadow",
+      "autumn",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/SafeLanding",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/SafeLanding/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "veloren-12",
+    "title": "Autumn Bridge",
+    "artist": "Veloren contributors",
+    "category": "Gaming",
+    "tags": [
+      "river",
+      "red",
+      "trees",
+      "veloren",
+      "voxel",
+      "rpg"
+    ],
+    "license": "GPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "source": "Veloren",
+    "sourceUrl": "https://gitlab.com/veloren/veloren/-/blob/master/assets/voxygen/background/bg_12.jpg",
+    "image": "https://gitlab.com/veloren/veloren/-/raw/master/assets/voxygen/background/bg_12.jpg"
+  },
+  {
+    "id": "veloren-14",
+    "title": "Aurora Valley",
+    "artist": "Veloren contributors",
+    "category": "Gaming",
+    "tags": [
+      "aurora",
+      "night",
+      "green",
+      "veloren",
+      "voxel",
+      "rpg"
+    ],
+    "license": "GPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "source": "Veloren",
+    "sourceUrl": "https://gitlab.com/veloren/veloren/-/blob/master/assets/voxygen/background/bg_14.jpg",
+    "image": "https://gitlab.com/veloren/veloren/-/raw/master/assets/voxygen/background/bg_14.jpg"
+  },
+  {
+    "id": "veloren-5",
+    "title": "Winter Temple",
+    "artist": "Veloren contributors",
+    "category": "Gaming",
+    "tags": [
+      "snow",
+      "trees",
+      "veloren",
+      "voxel",
+      "rpg"
+    ],
+    "license": "GPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "source": "Veloren",
+    "sourceUrl": "https://gitlab.com/veloren/veloren/-/blob/master/assets/voxygen/background/bg_5.jpg",
+    "image": "https://gitlab.com/veloren/veloren/-/raw/master/assets/voxygen/background/bg_5.jpg"
+  },
+  {
+    "id": "veloren-9",
+    "title": "Dragon Marsh",
+    "artist": "Veloren contributors",
+    "category": "Gaming",
+    "tags": [
+      "dragon",
+      "sunset",
+      "swamp",
+      "veloren",
+      "voxel",
+      "rpg"
+    ],
+    "license": "GPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "source": "Veloren",
+    "sourceUrl": "https://gitlab.com/veloren/veloren/-/blob/master/assets/voxygen/background/bg_9.jpg",
+    "image": "https://gitlab.com/veloren/veloren/-/raw/master/assets/voxygen/background/bg_9.jpg"
+  },
+  {
+    "id": "veloren-2",
+    "title": "Above the Clouds",
+    "artist": "Veloren contributors",
+    "category": "Gaming",
+    "tags": [
+      "peaks",
+      "clouds",
+      "veloren",
+      "voxel",
+      "rpg"
+    ],
+    "license": "GPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "source": "Veloren",
+    "sourceUrl": "https://gitlab.com/veloren/veloren/-/blob/master/assets/voxygen/background/bg_2.jpg",
+    "image": "https://gitlab.com/veloren/veloren/-/raw/master/assets/voxygen/background/bg_2.jpg"
+  },
+  {
+    "id": "veloren-6",
+    "title": "Misty Towers",
+    "artist": "Veloren contributors",
+    "category": "Gaming",
+    "tags": [
+      "forest",
+      "river",
+      "towers",
+      "veloren",
+      "voxel",
+      "rpg"
+    ],
+    "license": "GPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "source": "Veloren",
+    "sourceUrl": "https://gitlab.com/veloren/veloren/-/blob/master/assets/voxygen/background/bg_6.jpg",
+    "image": "https://gitlab.com/veloren/veloren/-/raw/master/assets/voxygen/background/bg_6.jpg"
+  },
+  {
+    "id": "veloren-11",
+    "title": "Ravine",
+    "artist": "Veloren contributors",
+    "category": "Gaming",
+    "tags": [
+      "forest",
+      "night",
+      "cliffs",
+      "veloren",
+      "voxel",
+      "rpg"
+    ],
+    "license": "GPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "source": "Veloren",
+    "sourceUrl": "https://gitlab.com/veloren/veloren/-/blob/master/assets/voxygen/background/bg_11.jpg",
+    "image": "https://gitlab.com/veloren/veloren/-/raw/master/assets/voxygen/background/bg_11.jpg"
+  },
+  {
+    "id": "supertuxkart",
+    "title": "SuperTuxKart",
+    "artist": "SuperTuxKart team",
+    "category": "Gaming",
+    "tags": [
+      "kart",
+      "racing",
+      "tux"
+    ],
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Supertuxkart-0.9-screenshot-2.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Supertuxkart-0.9-screenshot-2.jpg/960px-Supertuxkart-0.9-screenshot-2.jpg"
+  },
+  {
+    "id": "nasa-cosmic-cliffs",
+    "title": "Cosmic Cliffs",
+    "artist": "NASA, ESA, CSA, STScI",
+    "category": "Space",
+    "tags": [
+      "webb",
+      "jwst",
+      "carina",
+      "nebula",
+      "stars",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/carina_nebula",
+    "image": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~large.jpg"
+  },
+  {
+    "id": "pillars-of-creation",
+    "title": "Pillars of Creation",
+    "artist": "NASA, ESA, Hubble Heritage Team",
+    "category": "Space",
+    "tags": [
+      "hubble",
+      "eagle",
+      "nebula",
+      "nasa"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pillars_of_creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Pillars_of_creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg/960px-Pillars_of_creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg",
+    "settings": {
+      "positionY": 35
+    }
+  },
+  {
+    "id": "earthrise",
+    "title": "Earthrise",
+    "artist": "William Anders, NASA",
+    "category": "Space",
+    "tags": [
+      "moon",
+      "apollo",
+      "earth",
+      "nasa"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/NASA-Apollo8-Dec24-Earthrise.jpg/960px-NASA-Apollo8-Dec24-Earthrise.jpg"
+  },
+  {
+    "id": "nasa-the-day-the-earth-smiled",
+    "title": "The Day the Earth Smiled",
+    "artist": "NASA/JPL-Caltech/SSI",
+    "category": "Space",
+    "tags": [
+      "saturn",
+      "rings",
+      "cassini",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/PIA17172",
+    "image": "https://images-assets.nasa.gov/image/PIA17172/PIA17172~large.jpg"
+  },
+  {
+    "id": "m87-black-hole",
+    "title": "M87 Black Hole",
+    "artist": "Event Horizon Telescope",
+    "category": "Space",
+    "tags": [
+      "eht",
+      "galaxy",
+      "ring"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Black_hole_-_Messier_87_crop_max_res.jpg/960px-Black_hole_-_Messier_87_crop_max_res.jpg"
+  },
+  {
+    "id": "nasa-andromeda-galaxy",
+    "title": "Andromeda Galaxy",
+    "artist": "NASA/JPL/California Institute of Technology",
+    "category": "Space",
+    "tags": [
+      "spiral",
+      "stars",
+      "galex",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/PIA04921",
+    "image": "https://images-assets.nasa.gov/image/PIA04921/PIA04921~large.jpg"
+  },
+  {
+    "id": "nasa-horsehead-of-a-different-colour",
+    "title": "Horsehead of a Different Colour",
+    "artist": "NASA/JPL-Caltech",
+    "category": "Space",
+    "tags": [
+      "nebula",
+      "green",
+      "orion",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/PIA18905",
+    "image": "https://images-assets.nasa.gov/image/PIA18905/PIA18905~large.jpg"
+  },
+  {
+    "id": "nasa-crab-nebula",
+    "title": "Crab Nebula",
+    "artist": "NASA/ESA/JPL/Arizona State Univ.",
+    "category": "Space",
+    "tags": [
+      "supernova",
+      "hubble",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/PIA03606",
+    "image": "https://images-assets.nasa.gov/image/PIA03606/PIA03606~large.jpg"
+  },
+  {
+    "id": "nasa-blue-marble",
+    "title": "Blue Marble",
+    "artist": "NASA/NOAA/GSFC/Suomi NPP/VIIRS/Norman Kuring",
+    "category": "Space",
+    "tags": [
+      "earth",
+      "planet",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001386",
+    "image": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001386/GSFC_20171208_Archive_e001386~large.jpg"
+  },
+  {
+    "id": "nasa-earthset-from-orion",
+    "title": "Earthset from Orion",
+    "artist": "NASA",
+    "category": "Space",
+    "tags": [
+      "moon",
+      "earth",
+      "artemis",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/art002e021278",
+    "image": "https://images-assets.nasa.gov/image/art002e021278/art002e021278~large.jpg"
+  },
+  {
+    "id": "nasa-pluto",
+    "title": "Pluto",
+    "artist": "NASA/Johns Hopkins APL/SwRI",
+    "category": "Space",
+    "tags": [
+      "new",
+      "horizons",
+      "planet",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/PIA20202",
+    "image": "https://images-assets.nasa.gov/image/PIA20202/PIA20202~orig.jpg"
+  },
+  {
+    "id": "composition-8",
+    "title": "Composition 8",
+    "artist": "Wassily Kandinsky",
+    "category": "Abstract",
+    "tags": [
+      "geometry",
+      "bauhaus",
+      "painting",
+      "circles"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vassily_Kandinsky,_1923_-_Composition_8,_huile_sur_toile,_140_cm_x_201_cm,_Mus%C3%A9e_Guggenheim,_New_York.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Vassily_Kandinsky%2C_1923_-_Composition_8%2C_huile_sur_toile%2C_140_cm_x_201_cm%2C_Mus%C3%A9e_Guggenheim%2C_New_York.jpg/960px-Vassily_Kandinsky%2C_1923_-_Composition_8%2C_huile_sur_toile%2C_140_cm_x_201_cm%2C_Mus%C3%A9e_Guggenheim%2C_New_York.jpg"
+  },
+  {
+    "id": "nasa-jovian-swirls",
+    "title": "Jovian Swirls",
+    "artist": "NASA/JPL-Caltech/SwRI/MSSS, processed by Kevin M. Gill",
+    "category": "Abstract",
+    "tags": [
+      "jupiter",
+      "clouds",
+      "juno",
+      "marble",
+      "nasa"
+    ],
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/PIA25691",
+    "image": "https://images-assets.nasa.gov/image/PIA25691/PIA25691~large.jpg"
+  },
+  {
+    "id": "kde-shell",
+    "title": "Shell",
+    "artist": "Lucas Andrade",
+    "category": "Abstract",
+    "tags": [
+      "purple",
+      "blue",
+      "facets",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Shell",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Shell/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-nexus",
+    "title": "Nexus",
+    "artist": "Krystian Zajdel",
+    "category": "Abstract",
+    "tags": [
+      "ribbon",
+      "blue",
+      "orange",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Nexus",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Nexus/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-honeywave",
+    "title": "Honeywave",
+    "artist": "Ken Vermette",
+    "category": "Abstract",
+    "tags": [
+      "hexagon",
+      "orange",
+      "blue",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Honeywave",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Honeywave/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-flow",
+    "title": "Flow",
+    "artist": "Sandra Smukaste",
+    "category": "Abstract",
+    "tags": [
+      "hexagon",
+      "rainbow",
+      "dark",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Flow",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Flow/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-elarun",
+    "title": "Elarun",
+    "artist": "Nuno Pinheiro",
+    "category": "Abstract",
+    "tags": [
+      "dark",
+      "blue",
+      "curves",
+      "kde",
+      "plasma"
+    ],
+    "license": "LGPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Elarun",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Elarun/contents/images/2560x1600.jxl"
+  },
+  {
+    "id": "kde-milkyway",
+    "title": "Milky Way",
+    "artist": "ruvkr",
+    "category": "Abstract",
+    "tags": [
+      "particles",
+      "magenta",
+      "gold",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/MilkyWay",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/MilkyWay/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-coast",
+    "title": "Coast",
+    "artist": "Krystian Zajdel",
+    "category": "Abstract",
+    "tags": [
+      "pink",
+      "blue",
+      "shore",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Coast",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Coast/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "lofi-cyberpunk",
+    "title": "Lofi Cyberpunk",
+    "artist": "David Revoy",
+    "category": "Cyberpunk",
+    "tags": [
+      "headphones",
+      "study",
+      "neon",
+      "girl"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021-09-29_lofi_cyberpunk_by_david-revoy.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/2021-09-29_lofi_cyberpunk_by_david-revoy.jpg/960px-2021-09-29_lofi_cyberpunk_by_david-revoy.jpg"
+  },
+  {
+    "id": "neon-skyscrapers",
+    "title": "Neon Skyscrapers",
+    "artist": "Shotstash",
+    "category": "Cyberpunk",
+    "tags": [
+      "city",
+      "night",
+      "neon"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Neon_Skyscrapers_at_Night.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Neon_Skyscrapers_at_Night.jpg/960px-Neon_Skyscrapers_at_Night.jpg"
+  },
+  {
+    "id": "neo-tokyo",
+    "title": "Night in Neo-Tokyo",
+    "artist": "EurypTrey",
+    "category": "Cyberpunk",
+    "tags": [
+      "city",
+      "japan",
+      "neon",
+      "rain"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Night_in_Neo-Tokyo_1.png",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Night_in_Neo-Tokyo_1.png/960px-Night_in_Neo-Tokyo_1.png"
+  },
+  {
+    "id": "cyberpunk-corridor",
+    "title": "Cyberpunk Corridor",
+    "artist": "Computerizer",
+    "category": "Cyberpunk",
+    "tags": [
+      "corridor",
+      "neon",
+      "sci-fi"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cyberpunk_corridor.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Cyberpunk_corridor.jpg/960px-Cyberpunk_corridor.jpg"
+  },
+  {
+    "id": "nathan-road",
+    "title": "Nathan Road",
+    "artist": "Jan Kranendonk",
+    "category": "Cyberpunk",
+    "tags": [
+      "hong",
+      "kong",
+      "neon",
+      "street",
+      "night"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nathan_Road,_Hong_Kong,_at_night.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Nathan_Road%2C_Hong_Kong%2C_at_night.jpg/960px-Nathan_Road%2C_Hong_Kong%2C_at_night.jpg"
+  },
+  {
+    "id": "portland-street",
+    "title": "Portland Street",
+    "artist": "UCLARodent",
+    "category": "Cyberpunk",
+    "tags": [
+      "hong",
+      "kong",
+      "neon",
+      "street",
+      "night"
+    ],
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:HK_Portland_Street_Night.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/HK_Portland_Street_Night.jpg/960px-HK_Portland_Street_Night.jpg"
+  },
+  {
+    "id": "hong-kong-night",
+    "title": "Hong Kong Harbour at Night",
+    "artist": "Benh Lieu Song",
+    "category": "Cyberpunk",
+    "tags": [
+      "skyline",
+      "city",
+      "lights"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Harbour_Night_2019-06-11.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Hong_Kong_Harbour_Night_2019-06-11.jpg/960px-Hong_Kong_Harbour_Night_2019-06-11.jpg"
+  },
+  {
+    "id": "mondrian-composition",
+    "title": "Composition with Red, Yellow, and Blue",
+    "artist": "Piet Mondrian",
+    "category": "Minimal",
+    "tags": [
+      "grid",
+      "primary",
+      "colours",
+      "painting"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1967.215",
+    "image": "https://openaccess-cdn.clevelandart.org/1967.215/1967.215_web.jpg",
+    "crop": [
+      0.05,
+      0.04,
+      0.05,
+      0.05
+    ]
+  },
+  {
+    "id": "kde-summer-1am",
+    "title": "Summer, 1 am",
+    "artist": "Risto Saukonpää",
+    "category": "Minimal",
+    "tags": [
+      "lake",
+      "dusk",
+      "pink",
+      "calm",
+      "kde",
+      "plasma"
+    ],
+    "license": "LGPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/summer_1am",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/summer_1am/contents/images/2560x1600.jxl"
+  },
+  {
+    "id": "kde-darkesthour",
+    "title": "Darkest Hour",
+    "artist": "Risto Saukonpää",
+    "category": "Minimal",
+    "tags": [
+      "lake",
+      "fog",
+      "blue",
+      "night",
+      "kde",
+      "plasma"
+    ],
+    "license": "LGPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/DarkestHour",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/DarkestHour/contents/images/2560x1600.jxl"
+  },
+  {
+    "id": "kde-coldripple",
+    "title": "Cold Ripple",
+    "artist": "Risto Saukonpää",
+    "category": "Minimal",
+    "tags": [
+      "pier",
+      "fog",
+      "grey",
+      "kde",
+      "plasma"
+    ],
+    "license": "LGPL 3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/ColdRipple",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/ColdRipple/contents/images/2560x1600.jxl"
+  },
+  {
+    "id": "kde-volna",
+    "title": "Volna",
+    "artist": "Nikita Babin",
+    "category": "Minimal",
+    "tags": [
+      "beach",
+      "wave",
+      "sand",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Volna",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Volna/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "kde-nuvole",
+    "title": "Nuvole",
+    "artist": "Krystian Zajdel",
+    "category": "Minimal",
+    "tags": [
+      "clouds",
+      "pink",
+      "purple",
+      "kde",
+      "plasma"
+    ],
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "KDE Plasma wallpapers",
+    "sourceUrl": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/tree/master/Nuvole",
+    "image": "https://invent.kde.org/plasma/plasma-workspace-wallpapers/-/raw/master/Nuvole/contents/images/5120x2880.jxl"
+  },
+  {
+    "id": "pepper-point-of-view",
+    "title": "Point of View",
+    "artist": "David Revoy",
+    "category": "Minimal",
+    "tags": [
+      "cliff",
+      "trees",
+      "sky",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2022-12-18_Point-of-View_by-David-Revoy.jpg"
+  },
+  {
+    "id": "monk-by-the-sea",
+    "title": "The Monk by the Sea",
+    "artist": "Caspar David Friedrich",
+    "category": "Minimal",
+    "tags": [
+      "sea",
+      "sky",
+      "solitude",
+      "painting"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Der_M%C3%B6nch_am_Meer_-_Google_Art_Project.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Caspar_David_Friedrich_-_Der_M%C3%B6nch_am_Meer_-_Google_Art_Project.jpg/960px-Caspar_David_Friedrich_-_Der_M%C3%B6nch_am_Meer_-_Google_Art_Project.jpg"
+  },
+  {
+    "id": "starry-night",
+    "title": "The Starry Night",
+    "artist": "Vincent van Gogh",
+    "category": "Atmospheric",
+    "tags": [
+      "stars",
+      "village",
+      "painting",
+      "classic"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/960px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"
+  },
+  {
+    "id": "wanderer",
+    "title": "Wanderer above the Sea of Fog",
+    "artist": "Caspar David Friedrich",
+    "category": "Atmospheric",
+    "tags": [
+      "mountain",
+      "fog",
+      "romantic",
+      "painting",
+      "classic"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg/960px-Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg",
+    "settings": {
+      "positionY": 40
+    }
+  },
+  {
+    "id": "isle-of-the-dead",
+    "title": "Isle of the Dead",
+    "artist": "Arnold Böcklin",
+    "category": "Atmospheric",
+    "tags": [
+      "island",
+      "cypress",
+      "dark",
+      "painting"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_III_(Alte_Nationalgalerie,_Berlin).jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Arnold_B%C3%B6cklin_-_Die_Toteninsel_III_%28Alte_Nationalgalerie%2C_Berlin%29.jpg/960px-Arnold_B%C3%B6cklin_-_Die_Toteninsel_III_%28Alte_Nationalgalerie%2C_Berlin%29.jpg"
+  },
+  {
+    "id": "ninth-wave",
+    "title": "The Ninth Wave",
+    "artist": "Ivan Aivazovsky",
+    "category": "Atmospheric",
+    "tags": [
+      "sea",
+      "storm",
+      "sunrise",
+      "painting"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg/960px-Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg"
+  },
+  {
+    "id": "impression-sunrise",
+    "title": "Impression, Sunrise",
+    "artist": "Claude Monet",
+    "category": "Atmospheric",
+    "tags": [
+      "harbour",
+      "fog",
+      "painting"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Claude_Monet,_Impression,_soleil_levant.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Claude_Monet%2C_Impression%2C_soleil_levant.jpg/960px-Claude_Monet%2C_Impression%2C_soleil_levant.jpg"
+  },
+  {
+    "id": "burning-of-the-houses",
+    "title": "The Burning of the Houses of Parliament",
+    "artist": "J. M. W. Turner",
+    "category": "Atmospheric",
+    "tags": [
+      "fire",
+      "river",
+      "london",
+      "painting"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1942.647",
+    "image": "https://openaccess-cdn.clevelandart.org/1942.647/1942.647_web.jpg"
+  },
+  {
+    "id": "rain-steam-speed",
+    "title": "Rain, Steam and Speed",
+    "artist": "J. M. W. Turner",
+    "category": "Atmospheric",
+    "tags": [
+      "train",
+      "bridge",
+      "mist",
+      "painting"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Turner_-_Rain,_Steam_and_Speed_-_National_Gallery_file.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Turner_-_Rain%2C_Steam_and_Speed_-_National_Gallery_file.jpg/960px-Turner_-_Rain%2C_Steam_and_Speed_-_National_Gallery_file.jpg"
+  },
+  {
+    "id": "aurora-borealis",
+    "title": "Aurora Borealis",
+    "artist": "Frederic Edwin Church",
+    "category": "Atmospheric",
+    "tags": [
+      "arctic",
+      "night",
+      "ship",
+      "painting"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Frederic_Edwin_Church_-_Aurora_Borealis_-_Google_Art_Project.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Frederic_Edwin_Church_-_Aurora_Borealis_-_Google_Art_Project.jpg/960px-Frederic_Edwin_Church_-_Aurora_Borealis_-_Google_Art_Project.jpg"
+  },
+  {
+    "id": "aurora-alaska",
+    "title": "Aurora over Alaska",
+    "artist": "Joshua Strang, U.S. Air Force",
+    "category": "Atmospheric",
+    "tags": [
+      "northern",
+      "lights",
+      "night",
+      "green"
+    ],
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Aurora_borealis_over_Eielson_Air_Force_Base%2C_Alaska.jpg/960px-Aurora_borealis_over_Eielson_Air_Force_Base%2C_Alaska.jpg"
+  },
+  {
+    "id": "nasa-aurora-from-orbit",
+    "title": "Aurora from Orbit",
+    "artist": "NASA",
+    "category": "Atmospheric",
+    "tags": [
+      "iss",
+      "earth",
+      "aurora",
+      "green",
+      "nasa"
+    ],
+    "license": "NASA media",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "source": "NASA Image Library",
+    "sourceUrl": "https://images.nasa.gov/details/iss030e119777",
+    "image": "https://images-assets.nasa.gov/image/iss030e119777/iss030e119777~large.jpg"
+  },
+  {
+    "id": "chikugo-river",
+    "title": "Evening on the Chikugo River",
+    "artist": "Yoshida Hiroshi",
+    "category": "Atmospheric",
+    "tags": [
+      "river",
+      "lanterns",
+      "dusk",
+      "woodblock",
+      "japan"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1930.95",
+    "image": "https://openaccess-cdn.clevelandart.org/1930.95/1930.95_web.jpg",
+    "crop": [
+      0.05,
+      0.09,
+      0.09,
+      0.09
+    ]
+  },
+  {
+    "id": "driving-rain",
+    "title": "Driving Rain at Shōno",
+    "artist": "Utagawa Hiroshige",
+    "category": "Atmospheric",
+    "tags": [
+      "rain",
+      "storm",
+      "ukiyo-e",
+      "japan"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/1948.306",
+    "image": "https://openaccess-cdn.clevelandart.org/1948.306/1948.306_web.jpg",
+    "crop": [
+      0.05,
+      0.1,
+      0.05,
+      0.08
+    ]
+  },
+  {
+    "id": "kagurazaka-street",
+    "title": "Kagurazaka Street after a Night Rain",
+    "artist": "Yoshida Hiroshi",
+    "category": "Atmospheric",
+    "tags": [
+      "rain",
+      "street",
+      "lamps",
+      "woodblock",
+      "japan"
+    ],
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "Cleveland Museum of Art",
+    "sourceUrl": "https://clevelandart.org/art/2014.359",
+    "image": "https://openaccess-cdn.clevelandart.org/2014.359/2014.359_web.jpg",
+    "crop": [
+      0.1,
+      0.35,
+      0.1,
+      0.08
+    ]
+  },
+  {
+    "id": "pepper-citadel-by-night",
+    "title": "Citadel by Night",
+    "artist": "David Revoy",
+    "category": "Atmospheric",
+    "tags": [
+      "castle",
+      "bridge",
+      "blue",
+      "fantasy",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2023-04-26_Episode-38-The-Healer-landscape_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-spooky-cute-house",
+    "title": "Spooky Cute House",
+    "artist": "David Revoy",
+    "category": "Atmospheric",
+    "tags": [
+      "witch",
+      "house",
+      "fog",
+      "night",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2021-05-19_Spooky-Cute-House_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-the-temple-of-ah",
+    "title": "The Temple of Ah",
+    "artist": "David Revoy",
+    "category": "Atmospheric",
+    "tags": [
+      "moon",
+      "temple",
+      "night",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2021-12-15_Episode-36-The-temple-of-Ah_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-winter-cottage",
+    "title": "Winter Cottage",
+    "artist": "David Revoy",
+    "category": "Atmospheric",
+    "tags": [
+      "snow",
+      "moon",
+      "house",
+      "night",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2017-12-08_Episode-24_by-David-Revoy.jpg"
+  },
+  {
+    "id": "pepper-komona-sunset",
+    "title": "Komona Sunset",
+    "artist": "David Revoy",
+    "category": "Atmospheric",
+    "tags": [
+      "floating",
+      "island",
+      "dusk",
+      "red",
+      "pepper",
+      "carrot"
+    ],
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "Pepper&Carrot",
+    "sourceUrl": "https://www.peppercarrot.com/en/wallpapers/index.html",
+    "image": "https://www.peppercarrot.com/0_sources/0ther/wallpapers/hi-res/2018-06-03_Komona-sunset-dark_by-David-Revoy.jpg"
+  }
+]

@@ -1,0 +1,5 @@
+.claude-plugin/types/
+library/.cache/
+node_modules/
+.DS_Store
+*.log

@@ -1,0 +1,386 @@
+import type { On } from 'claude-code'
+import { expect, mock, test } from 'claude-code/testing'
+import type { Engine } from 'claude-code/testing'
+
+import type { LibraryEntry, Prefs } from '../types'
+import { GIF, PNG, bytesOf, text } from './fixtures'
+
+const entry = (id: string, title: string, category: string): LibraryEntry => ({
+  id, title, category, artist: 'Someone', tags: ['mood'], license: 'CC0', licenseUrl: 'https://example.org/cc0',
+  source: 'Example', sourceUrl: `https://example.org/${id}`, image: `https://example.org/${id}.png`,
+})
+const LIBRARY = [entry('wave', 'The Great Wave', 'Landscapes'), entry('nebula', 'Señor Nebula', 'Space'), entry('broken', 'Broken', 'Space')]
+
+/** A machine beneath the mod: files, programs, the app's theme and panes, all in memory. */
+function machine(on: On, { stored, programs = {}, isDrawn = true }: {
+  stored?: Partial<Prefs>
+  programs?: Record<string, (argv: readonly string[]) => { exitCode?: number; stdout?: string; stderr?: string } | undefined>
+  isDrawn?: boolean
+} = {}) {
+  const files = new Map<string, Uint8Array>([['/pics/My cat_01.png', bytesOf(PNG)], ['/pics/loop.gif', bytesOf(GIF)], ['/pics/film.mp4', text('....ftypisom')]])
+  const seen = { toasts: [] as string[], themes: [] as unknown[], open: new Set<string>(), opened: [] as Record<string, unknown>[] }
+  const own = (path: string) => {
+    if (path.endsWith('/library/catalogue.json')) return text(JSON.stringify(LIBRARY))
+    if (path.endsWith('/library/art/broken.png')) return text('oops')
+    if (path.includes('/library/art/')) return bytesOf(PNG)
+    return files.get(path)
+  }
+  const need = (path: string) => {
+    const file = own(path)
+    if (!file) throw new Error(`ENOENT ${path}`)
+    return file
+  }
+  mock.clock(on, { now: 1_700_000_000_000 })
+  let kept = { value: stored as unknown, version: stored ? 1 : 0 }
+  on('store.get', (_, e) => ({ value: kept.value, version: kept.version }))
+  on('store.set', (_, e) => {
+    if (e.ifVersion !== undefined && e.ifVersion !== kept.version) return { value: { isSet: false, version: kept.version } }
+    kept = { value: e.value, version: kept.version + 1 }
+    return { value: { isSet: true, version: kept.version } }
+  })
+  mock.env(on, { HOME: '/home/me' })
+  on('session.info', () => ({ value: { transcriptPath: '/t', platform: 'linux' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('command.register', () => ({ value: { command: 'wallpaper' } }))
+  on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: '/data' } }))
+  on('fs.stat', (_, e) => ({ value: { kind: 'file', size: need(e.path).length, mtimeMs: 0, isLink: false } }))
+  on('fs.read', (_, e) => {
+    const file = need(e.path)
+    if (e.as !== 'bytes') return { value: new TextDecoder().decode(file) }
+    const part = file.slice(e.offset ?? 0, (e.offset ?? 0) + (e.length ?? file.length))
+    return { value: { base64: part.toBase64(), size: file.length } } as never
+  })
+  on('fs.write', (_, e) => {
+    files.set(e.path, e.base64 === undefined ? text(e.text) : bytesOf(e.base64))
+    return { value: undefined }
+  })
+  on('fs.remove', (_, e) => {
+    files.delete(e.path)
+    return { value: undefined }
+  })
+  on('process.run', (_, e) => {
+    const answer = programs[e.argv[0]!]?.(e.argv)
+    if (!answer) throw new Error('ENOENT')
+    return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false, ...answer } }
+  })
+  on('theme.set', (_, e) => {
+    seen.themes.push(e)
+    return { value: isDrawn ? { isDrawn: true, requestId: 'backdrop' } : { isDrawn: false, reason: 'no desktop app is attached' } }
+  })
+  on('theme.clear', () => {
+    seen.themes.push(null)
+    return { value: { isDrawn: false, reason: 'cleared' } }
+  })
+  on('ui.open', (_, e) => {
+    seen.open.add(e.id)
+    seen.opened.push(e)
+    return { value: { isPlaced: true } }
+  })
+  on('ui.close', (_, e) => {
+    seen.open.delete(e.id)
+    return { value: undefined }
+  })
+  on('ui.panes', () => ({ value: [...seen.open].map(id => ({ id, title: id, isShown: true, isFocused: false, isPlaced: true })) }))
+  on('ui.toast', (_, e) => {
+    if (e.text) seen.toasts.push(e.text)
+    return { value: undefined }
+  })
+  return { files, ...seen, prefs: () => kept.value as Prefs }
+}
+
+const start = ($: Engine) => $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+const pane = (requestId: string, bodyColumns: number, placement: 'dock' | 'full' | 'widget' = 'dock') =>
+  ({
+    plugin: 'wallpaper', component: 'Pane', requestId,
+    props: { title: 'x', isFocused: false, bodyColumns, placement, scroll: { offset: 0, bodyRows: 50 }, view: {} },
+  }) as const
+const SIDEBAR = pane('wallpaper', 46)
+const LIBRARY_PANE = pane('wallpaper-library', 130, 'full')
+const BACKDROP = {
+  plugin: 'wallpaper', component: 'Backdrop', requestId: 'backdrop',
+  props: { scene: 'wallpaper', plugin: 'wallpaper', glass: false },
+} as const
+
+test('a first session invites, and shows nothing behind the chat', async ($, on) => {
+  const { toasts, themes, prefs } = machine(on)
+  await start($)
+  expect(toasts.length).toBe(1)
+  expect(themes).toEqual([])
+  expect(prefs().hasWelcomed).toBe(true)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  expect(await ui.find({ text: /Nothing on the wall yet/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('adding your own comes first in both panes, on every surface', async ($, on) => {
+  machine(on, { stored: { active: 'wave' } })
+  await start($)
+  for (const surface of ['desktop', 'vscode', 'mobile', 'terminal'] as const)
+    for (const where of [SIDEBAR, LIBRARY_PANE, pane('wallpaper-library', 40), pane('wallpaper', 20, 'widget')]) {
+      const ui = await $.ui.mount({ ...where, surface })
+      const [first] = await ui.findAll({ type: 'Button' })
+      if (where.props.placement !== 'widget') expect(first?.key).toBe('add')
+      await ui.unmount()
+    }
+})
+
+test('applying, tuning, favouriting and removing all persist', async ($, on) => {
+  const { themes, toasts, prefs } = machine(on)
+  await start($)
+  const ui = await $.ui.mount({ ...LIBRARY_PANE, surface: 'desktop' })
+  await ui.press({ key: 'open-wave' })
+  await ui.press({ key: 'apply' })
+  expect(prefs().active).toBe('wave')
+  expect(themes.at(-1)).toMatchObject({ backdrop: { scene: 'wallpaper', glass: { blur: 18, opacity: 0.68 } } })
+  expect(toasts.at(-1)).toBe('The Great Wave is now your wallpaper')
+
+  await ui.post(35, { in: 'set:wave:contrast' })
+  await ui.post(95, { in: 'set:wave:contrast' })
+  expect(prefs().tweaks).toEqual({ wave: { contrast: 95 } })
+  await ui.press({ key: 'heart-wave' })
+  expect(prefs().favourites).toEqual(['wave'])
+  await ui.press({ key: 'reset-group' })
+  expect(prefs().tweaks).toEqual({})
+  await ui.press({ key: 'remove' })
+  expect(prefs().active).toBe(null)
+  expect(themes.at(-1)).toBe(null)
+  await ui.unmount()
+})
+
+test('every control of every group changes its setting', async ($, on) => {
+  const { prefs } = machine(on, { stored: { active: 'wave' } })
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  const tweaks = async () => prefs().tweaks.wave ?? {}
+  await ui.press({ key: 'group-colour' })
+  await ui.press({ key: 'colorMode-duotone' })
+  await ui.press({ key: 'colorA-Rose' })
+  await ui.input({ key: 'colorB-hex', text: '#123456' })
+  await ui.input({ key: 'colorB-hex', text: 'blue' }) // refused with a toast
+  expect(await tweaks()).toEqual({ colorMode: 'duotone', colorA: '#f08fb0', colorB: '#123456' })
+  await ui.press({ key: 'group-characters' })
+  await ui.select({ key: 'glyphs', value: 'custom' })
+  await ui.input({ key: 'customGlyphs', text: '. + *' })
+  await ui.press({ key: 'quality-high' })
+  expect(await tweaks()).toMatchObject({ glyphs: 'custom', customGlyphs: '.+*', quality: 'high' })
+  await ui.press({ key: 'group-motion' })
+  await ui.press({ key: 'motion-drift' })
+  await ui.press({ key: 'group-layout' })
+  await ui.post(180, { in: 'set:wave:scale' })
+  expect(await tweaks()).toMatchObject({ motion: 'drift', scale: 180 })
+  await ui.press({ key: 'reset-all' })
+  expect(await tweaks()).toEqual({})
+  await ui.unmount()
+})
+
+test('without a slider, the two buttons do the same', async ($, on) => {
+  const { prefs } = machine(on, { stored: { active: 'wave' } })
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'vscode' })
+  await ui.press({ key: 'opacity-more' })
+  expect(prefs().tweaks.wave).toEqual({ opacity: 85 })
+  await ui.unmount()
+})
+
+test('the slider follows the pointer and tells the mod once, on release', async ($, on) => {
+  const { prefs } = machine(on, { stored: { active: 'wave' } })
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  const slider = 'set:wave:density'
+  await ui.press({ key: 'group-characters' })
+  await ui.resize({ in: slider, columns: 41, rows: 2 })
+  await ui.pointer({ in: slider, type: 'down', x: 20, y: 1, button: 'left' })
+  await ui.pointer({ in: slider, type: 'move', x: 40, y: 1, button: 'left' })
+  expect((await ui.find({ in: slider, text: /100%/ }))).toBeDefined()
+  expect(prefs().tweaks).toEqual({})
+  await ui.pointer({ in: slider, type: 'up', x: 40, y: 1, button: 'left' })
+  expect(prefs().tweaks.wave).toEqual({ density: 100 })
+  await ui.key({ in: slider, key: 'left' })
+  expect(prefs().tweaks.wave).toEqual({ density: 95 })
+  await ui.press({ key: 'reset-group' })
+  expect((await ui.find({ in: slider, text: /50%/ }))).toBeDefined()
+  await ui.unmount()
+})
+
+test('appearance settings reach the app and can be reset', async ($, on) => {
+  const { themes, opened, prefs } = machine(on, { stored: { active: 'wave' } })
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  await ui.press({ key: 'tab-settings' })
+  await ui.post(40, { in: 'set:appearance:blur' })
+  await ui.post(30, { in: 'set:appearance:panelOpacity' })
+  await ui.select({ key: 'appearance-tint', value: '#0f1420' })
+  await ui.press({ key: 'appearance-scheme-dark' })
+  expect(themes.at(-1)).toMatchObject({ backdrop: { glass: { blur: 40, opacity: 0.3, tint: '#0f1420' } }, overrideColorScheme: 'dark' })
+  await ui.press({ key: 'appearance-sidebar-clear' })
+  expect(opened.at(-1)).toMatchObject({ id: 'wallpaper', backgroundColor: 'transparent' })
+  await ui.press({ key: 'isFrosted-off' })
+  expect(themes.at(-1)).toMatchObject({ backdrop: { glass: false } })
+  await ui.press({ key: 'reset-appearance' })
+  expect(prefs().appearance).toMatchObject({ isFrosted: true, blur: 18, scheme: 'auto' })
+  await ui.press({ key: 'reset-everything' })
+  expect(prefs().active).toBe('wave') // asks first
+  await ui.press({ key: 'reset-everything' })
+  expect(prefs().active).toBe(null)
+  await ui.unmount()
+})
+
+test('the library searches, filters, sorts and says when nothing is found', async ($, on) => {
+  const { prefs } = machine(on)
+  await start($)
+  const ui = await $.ui.mount({ ...LIBRARY_PANE, surface: 'desktop' })
+  const cards = async () => (await ui.findAll({ type: 'Button', key: undefined })).map(one => one.key).filter(key => key?.startsWith('open-'))
+  expect(await cards()).toEqual(['open-wave', 'open-nebula', 'open-broken'])
+  expect(await ui.find({ text: /could not be read/ })).toBeDefined()
+  await ui.input({ key: 'search', text: 'senor space', kind: 'change' })
+  expect(await cards()).toEqual(['open-nebula'])
+  await ui.input({ key: 'search', text: 'zzz' })
+  expect(await ui.find({ text: /Nothing matches/ })).toBeDefined()
+  await ui.press({ key: 'clear-search' })
+  await ui.press({ key: 'nav-Space' })
+  await ui.select({ key: 'sort', value: 'title' })
+  expect(await cards()).toEqual(['open-broken', 'open-nebula'])
+  expect(prefs()).toMatchObject({ category: 'Space', sort: 'title' })
+  await ui.press({ key: 'nav-favourites' })
+  expect(await ui.find({ text: /No favourites yet/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('an image is converted, applied, renamed and deleted', async ($, on) => {
+  const { files, prefs } = machine(on)
+  await start($)
+  const ui = await $.ui.mount({ ...LIBRARY_PANE, surface: 'desktop' })
+  await ui.press({ key: 'add' })
+  await ui.input({ key: 'path', text: '"/pics/My cat_01.png"' })
+  const { active, imports } = prefs()
+  expect(imports).toMatchObject([{ id: active, title: 'My cat 01', width: 16, height: 10, frames: 1 }])
+  expect(files.get(`/data/art/${active}.rgb`)?.length).toBe(16 * 10 * 3)
+  await ui.press({ key: 'tune' })
+  await ui.input({ key: 'rename', text: '  Biscuit ' })
+  expect(prefs().imports[0]?.title).toBe('Biscuit')
+  await ui.press({ key: 'delete' })
+  expect(prefs().imports.length).toBe(1) // asks first
+  await ui.press({ key: 'delete' })
+  expect(prefs()).toMatchObject({ imports: [], active: null })
+  expect([...files.keys()].some(path => path.endsWith('.rgb'))).toBe(false)
+  expect(files.has('/pics/My cat_01.png')).toBe(true)
+  await ui.unmount()
+})
+
+test('a GIF plays without ffmpeg, a video asks for it, and a failure leaves nothing behind', async ($, on) => {
+  const { files, prefs } = machine(on)
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  await ui.press({ key: 'add' })
+  await ui.input({ key: 'path', text: '/pics/film.mp4' })
+  expect(await ui.find({ text: /ffmpeg\. Install/ })).toBeDefined()
+  await ui.input({ key: 'path', text: '/pics/none.png' })
+  expect(await ui.find({ text: /There is no file/ })).toBeDefined()
+  expect([...files.keys()].filter(path => path.startsWith('/data')).every(path => path.endsWith('.keep'))).toBe(true)
+  await ui.input({ key: 'path', text: '/pics/loop.gif' })
+  expect(prefs().imports[0]).toMatchObject({ frames: 3, durationMs: 300 })
+  await ui.press({ key: 'tune' })
+  await ui.press({ key: 'group-motion' })
+  expect(await ui.find({ key: 'motion-play' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a video goes through ffmpeg from the system file dialog, its path never read as an option', async ($, on) => {
+  const seen: (readonly string[])[] = []
+  const world: ReturnType<typeof machine> = machine(on, {
+    programs: {
+      zenity: () => ({ stdout: '/pics/film.mp4\n' }),
+      ffmpeg: argv => {
+        seen.push(argv)
+        if (argv.includes('-hide_banner')) return { exitCode: 1, stderr: 'Input #0, mov,mp4\n  Duration: 00:00:09.50, start: 0' }
+        const out = argv.at(-1)!
+        if (out.startsWith('file:')) {
+          const frame = [...text('P6\n2 1\n255\n'), 1, 2, 3, 4, 5, 6]
+          world.files.set(out.slice(5), new Uint8Array([...frame, ...frame]))
+        }
+        return {}
+      },
+    },
+  })
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  await ui.press({ key: 'add' })
+  await ui.press({ key: 'clip-2' })
+  await ui.press({ key: 'choose' })
+  expect(world.prefs().imports[0]).toMatchObject({ title: 'Film', frames: 2, durationMs: 2000 })
+  expect(seen.at(-1)).toContain('file:/pics/film.mp4')
+  expect([...world.files.keys()].some(path => path.endsWith('.tmp'))).toBe(false)
+  await ui.unmount()
+})
+
+test('closing the file dialog changes nothing; a missing one says what to do', async ($, on) => {
+  let isClosed = true
+  machine(on, { programs: { zenity: () => (isClosed ? { exitCode: 1 } : undefined) } })
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  await ui.press({ key: 'add' })
+  await ui.press({ key: 'choose' })
+  expect((await ui.find({ key: 'choose' }))?.props.label).toBe('Choose a file…')
+  isClosed = false
+  await ui.press({ key: 'choose' })
+  expect(await ui.find({ text: /No file dialog is available/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a restart brings the wallpaper back, in both apps that draw one', async ($, on) => {
+  const { themes, toasts } = machine(on, { stored: { active: 'nebula', hasWelcomed: true } })
+  await start($)
+  expect(themes.length).toBe(1)
+  expect(toasts).toEqual([])
+  for (const surface of ['desktop', 'mobile'] as const) {
+    const ui = await $.ui.mount({ ...BACKDROP, surface })
+    expect((await ui.find({ type: 'Svg' }))?.props.alt).toBe('Wallpaper: Señor Nebula')
+    await ui.unmount()
+  }
+})
+
+test('another plugin’s backdrop is left alone', async ($, on) => {
+  machine(on, { stored: { active: 'wave' } })
+  await start($)
+  const ui = await $.ui.mount({ ...BACKDROP, surface: 'desktop', props: { ...BACKDROP.props, plugin: 'other' } })
+  expect(await ui.keepsBeneath()).toBe(true)
+  await ui.unmount()
+})
+
+test('the button opens the sidebar and closes it again', async ($, on) => {
+  const { open } = machine(on)
+  await start($)
+  const beside = {
+    plugin: 'wallpaper', component: 'BesidePrompt', requestId: 'beside', surface: 'desktop',
+    props: { maxColumns: 12, floatRows: 40, floatColumns: 120, isWorking: false, view: {} },
+  } as const
+  const ui = await $.ui.mount(beside)
+  await ui.pointer({ type: 'down', x: 2, y: 1, button: 'left' })
+  expect([...open]).toEqual(['wallpaper'])
+  await ui.pointer({ type: 'down', x: 2, y: 1, button: 'left' })
+  expect([...open]).toEqual([])
+  await ui.unmount()
+})
+
+test('the command opens, adds, removes and explains itself', async ($, on) => {
+  const { open } = machine(on)
+  await start($)
+  const say = async (args: string) =>
+    (await $.command.run({ command: 'wallpaper', args, origin: { kind: 'human' }, presentation: { isFullscreen: false, columns: 80 } } as never))?.text
+  await say('')
+  await say('library')
+  expect([...open]).toEqual(['wallpaper', 'wallpaper-library'])
+  expect(await say('add /pics/My cat_01.png')).toBe('My cat 01 is now your wallpaper.')
+  expect(await say('add /nope')).toMatch(/There is no file/)
+  expect(await say('off')).toBe('Wallpaper removed.')
+  expect(await say('dance')).toMatch(/Try \/wallpaper/)
+})
+
+test('where no app can draw a wallpaper, the sidebar says so', async ($, on) => {
+  machine(on, { isDrawn: false })
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'terminal' })
+  await ui.press({ key: 'pick-wave' })
+  expect(await ui.find({ text: /not visible here: no desktop app is attached/ })).toBeDefined()
+  await ui.unmount()
+})

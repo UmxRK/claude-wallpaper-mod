@@ -1,0 +1,101 @@
+import type { Register } from 'claude-code'
+
+import type { Appearance, WallpaperSettings } from '../types'
+import {
+  addWallpaper, attempt, openCatalogue, openSidebar, removeWallpaper, setAppearance, showTheme, toggleSidebar, tweak,
+} from './actions'
+import { allWallpapers, drawScene } from './art'
+import { catalogue } from './catalogue'
+import { parseSliderKey } from './controls'
+import { APPEARANCE_RANGES, RANGES } from './settings'
+import { sidebar } from './sidebar'
+import { loadPrefs, readPrefs, savePrefs, setView, readView } from './store'
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    const started = await next(e)
+    await $.command.register({
+      name: 'wallpaper',
+      description: 'Choose, tune or add a wallpaper',
+      argumentHint: '[library | add <file> | off]',
+      immediate: true,
+    })
+    const prefs = await loadPrefs($)
+    // An import that was running ended with the module that ran it.
+    await setView($, { import: { phase: 'idle', message: '' } })
+    if (prefs.active !== null) await showTheme($, prefs)
+    if (!prefs.hasWelcomed && e.isInteractive) {
+      $.ui.toast('Wallpapers are ready. Press ◢◣ Wallpaper, or type /wallpaper.')
+      await savePrefs($, old => ({ ...old, hasWelcomed: true }))
+    }
+    return started
+  })
+
+  on('command.run', { command: 'wallpaper' }, async ($, e) => {
+    const [, verb = '', rest = ''] = /^\s*(\S*)\s*([\s\S]*)$/.exec(e.args) ?? []
+    if (verb === 'add') {
+      await openSidebar($)
+      await setView($, { tab: 'add' })
+      if (rest.trim() === '') return { text: 'Choose a file in the Wallpaper sidebar.' }
+      const title = await addWallpaper($, rest)
+      return { text: title ? `${title} is now your wallpaper.` : (await readView($)).import.message }
+    }
+    if (verb === 'off') {
+      await removeWallpaper($)
+      return { text: 'Wallpaper removed.' }
+    }
+    if (verb === 'library') {
+      await openCatalogue($)
+      return { text: 'Wallpaper library opened.' }
+    }
+    if (verb !== '') return { text: 'Try /wallpaper, /wallpaper library, /wallpaper add <file> or /wallpaper off.' }
+    await openSidebar($)
+    return { text: 'Wallpaper sidebar opened.' }
+  })
+
+  on('ui.message', async ($, e, next) => {
+    if (e.element === 'launcher') {
+      await attempt($, () => toggleSidebar($))
+      return next(e)
+    }
+    const slider = parseSliderKey(e.element)
+    if (!slider || typeof e.data !== 'number') return next(e)
+    const { scope, field } = slider
+    const change = { [field]: e.data }
+    if (scope === 'appearance' && field in APPEARANCE_RANGES) {
+      await attempt($, () => setAppearance($, change as Partial<Appearance>))
+    } else if (field in RANGES) {
+      await attempt($, () => tweak($, scope, change as Partial<WallpaperSettings>))
+    }
+    return next(e)
+  })
+
+  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+    const { launcher } = (await readPrefs($)).appearance
+    if (e.surface !== 'desktop' || launcher === 'hidden') return next(e)
+    const { Box, Client } = $.ui.resolve(e)
+    const { floatColumns, floatRows, maxColumns } = e.props
+    const isCompact = floatColumns < 90
+    const button = <Client key="launcher" module="./launcher.tsx" props={{ isCompact }} />
+    if (launcher === 'prompt') return maxColumns < 4 ? next(e) : button
+    if (floatRows < 4) return next(e)
+    // The cell takes no room; the button floats from it to the pane's top right corner.
+    return (
+      <Box width={0}>
+        <Box position="absolute" anchor="above" bottom={floatRows - 2} right={1 - maxColumns}>{button}</Box>
+      </Box>
+    )
+  })
+
+  on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
+    if (e.props.plugin !== $.plugin.name || (e.surface !== 'desktop' && e.surface !== 'mobile')) return next(e)
+    const prefs = await readPrefs($)
+    const active = (await allWallpapers($, prefs)).find(one => one.id === prefs.active)
+    if (!active) return next(e)
+    const { Svg } = $.ui.resolve(e)
+    return <Svg source={await drawScene($, active, prefs)} alt={`Wallpaper: ${active.title}`} isInteractive />
+  })
+
+  on('ui.render', { component: 'Pane', requestId: 'wallpaper' }, ($, e) => sidebar($, e))
+  on('ui.render', { component: 'Pane', requestId: 'wallpaper-library' }, ($, e) => catalogue($, e))
+}

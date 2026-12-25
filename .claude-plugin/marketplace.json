@@ -1,0 +1,12 @@
+{
+  "name": "claude-wallpaper-mod",
+  "owner": { "name": "UmxRK" },
+  "description": "Living ASCII-art wallpapers for Claude Code Desktop.",
+  "plugins": [
+    {
+      "name": "wallpaper",
+      "source": "./",
+      "description": "Living ASCII-art wallpapers for Claude Code Desktop."
+    }
+  ]
+}
