@@ -86,7 +86,7 @@ async function withFfmpeg($: EngineInterface, ffmpeg: string, path: string, clip
     '-frames:v', String(isMoving ? MAX_FRAMES : 1), '-f', 'image2pipe', '-c:v', 'ppm', `file:${out}`,
   ], 180_000)
   if (done?.exitCode !== 0) {
-    throw new Error(`This file could not be read as a picture or video. ${done?.stderr.trim().split('\n').at(-1)?.slice(0, 160) ?? ''}`.trim())
+    throw new Error('This file could not be read as a picture or video. It may be damaged, or not be one.')
   }
   const source = decode(await readBytes($, out))
   return { ...source, durationMs: source.frames.length > 1 ? Math.round(seconds * 1000) : 0 }
@@ -149,8 +149,12 @@ export async function importFile($: EngineInterface, text: string, clipSeconds: 
   const folder = await artFolder($)
   await $.fs.write(`${folder}/.keep`, '') // makes the folder, which ffmpeg will not
   const scratch = `${folder}/${id}.tmp`
+  const copy = `${folder}/${id}.src`
+  // ffmpeg and ImageMagick read these characters as patterns, so such a file is read under another name.
+  const isPattern = /[%[\]*?]/.test(path)
   try {
-    const source = await convert($, path, stat.size, clipSeconds, scratch)
+    if (isPattern) await $.fs.copy(path, copy)
+    const source = await convert($, isPattern ? copy : path, stat.size, clipSeconds, scratch)
     const size = source.width * source.height * 3
     const all = new Uint8Array(size * source.frames.length)
     source.frames.forEach((frame, i) => all.set(frame, i * size))
@@ -168,5 +172,6 @@ export async function importFile($: EngineInterface, text: string, clipSeconds: 
     }
   } finally {
     await $.fs.remove(scratch).catch(() => undefined)
+    if (isPattern) await $.fs.remove(copy).catch(() => undefined)
   }
 }

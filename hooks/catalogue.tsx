@@ -125,10 +125,10 @@ async function grid($: EngineInterface, e: PaneInput, all: Wallpaper[], prefs: P
       <Box gap={1} alignItems="flex-end" flexWrap="wrap" justifyContent="space-between">
         <Box flexGrow={1} minWidth={24}>
           <Input
-            key="search"
+            key={`search-${view.searchField.id}`}
             label="Search"
             placeholder="Title, artist, mood…"
-            value={view.query}
+            value={view.searchField.text}
             onInput={query => void setView($, { query, page: 0 })}
             onSubmit={query => void setView($, { query, page: 0 })}
           />
@@ -139,7 +139,7 @@ async function grid($: EngineInterface, e: PaneInput, all: Wallpaper[], prefs: P
         <Box flexDirection="column" gap={0.5} paddingY={2}>
           <Text weight="semibold">{emptyTitle(prefs.category, view.query)}</Text>
           {view.query !== '' ? (
-            <Button key="clear-search" label="Clear the search" onPress={() => setView($, { query: '', page: 0 })} />
+            <Button key="clear-search" label="Clear the search" onPress={() => setView($, { query: '', page: 0, searchField: { id: view.searchField.id + 1, text: '' } })} />
           ) : (
             <Text dimColor>{prefs.category === 'own' ? 'Add an image, GIF or video and it will live here.' : 'Press the heart on any wallpaper to keep it here.'}</Text>
           )}
@@ -148,7 +148,7 @@ async function grid($: EngineInterface, e: PaneInput, all: Wallpaper[], prefs: P
       <Box flexWrap="wrap" columnGap={1} rowGap={1}>
         {shown.map((one, i) => (
           <Box key={`card-${one.id}`} flexDirection="column" gap={0.25} width={Math.floor((columns - (across - 1)) / across)}>
-            <Button key={`open-${one.id}`} plain label={`Open ${one.title}`} onPress={() => setView($, { selected: one.id })}>
+            <Button key={`open-${one.id}`} plain label={`Open ${one.title}`} onPress={() => setView($, { selected: one.id, searchField: { ...view.searchField, text: view.query } })}>
               {picture($, e, one, drawings[i])}
             </Button>
             <Box justifyContent="space-between" gap={1}>
@@ -198,12 +198,12 @@ async function detail($: EngineInterface, e: PaneInput, one: Wallpaper, prefs: P
               <Text size="title" weight="semibold">{one.title}</Text>
               <Text dimColor>{one.artist}</Text>
             </Box>
-            <Box gap={1} alignItems="center">
+            <Box gap={1} alignItems="center" flexShrink={0}>
               {heart($, e, prefs, one)}
               {isActive ? (
-                <Button key="remove" label="Remove from wall" onPress={() => attempt($, () => removeWallpaper($))} />
+                <Button key="remove" label="Remove" onPress={() => attempt($, () => removeWallpaper($))} />
               ) : (
-                <Button key="apply" variant="primary" label="Use this wallpaper" onPress={() => attempt($, () => applyWallpaper($, one.id))} />
+                <Button key="apply" variant="primary" label="Apply" onPress={() => attempt($, () => applyWallpaper($, one.id))} />
               )}
             </Box>
           </Box>

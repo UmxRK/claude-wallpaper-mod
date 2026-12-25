@@ -48,8 +48,11 @@ export async function openSidebar($: EngineInterface) {
   })
 }
 
-export function openCatalogue($: EngineInterface) {
-  return $.ui.open({ id: CATALOGUE, title: 'Wallpaper library', placement: 'full', closeOnEscape: true, focus: true })
+export async function openCatalogue($: EngineInterface) {
+  await loadPrefs($)
+  const { query, searchField } = await readView($)
+  await setView($, { searchField: { ...searchField, text: query } })
+  await $.ui.open({ id: CATALOGUE, title: 'Wallpaper library', placement: 'full', closeOnEscape: true, focus: true })
 }
 
 

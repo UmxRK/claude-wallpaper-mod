@@ -110,7 +110,7 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
 
   return (
     <Box flexDirection="column" gap={1}>
-      <Box gap={0.5} flexWrap="wrap">
+      <Box columnGap={1.5} flexWrap="wrap">
         {(Object.keys(GROUPS) as Group[]).map(key => (
           <Button key={`group-${key}`} plain label={GROUPS[key].label} onPress={() => setView($, { group: key })}>
             <Text weight={key === view.group ? 'semibold' : 'regular'} dimColor={key !== view.group} underline={key === view.group}>
@@ -149,7 +149,7 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
         now.motion !== 'still' && range('speed'),
         prefs.appearance.motion === 'off' && <Text dimColor size="footnote">Animation is off for every wallpaper in Appearance.</Text>,
       ]}
-      <Box gap={1}>
+      <Box gap={1.5}>
         {group.keys.some(key => key in changed) && (
           <Button key="reset-group" plain dimColor label={`Reset ${group.label.toLowerCase()}`} onPress={() => attempt($, () => resetTweaks($, id, group.keys))} />
         )}

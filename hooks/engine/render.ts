@@ -383,11 +383,12 @@ function motionCss(source: Source, o: RenderOptions): string {
   let css = ''
   if (o.isRevealed) css += '@keyframes in{from{opacity:0}}svg>g{animation:in 1.4s cubic-bezier(.2,.7,.2,1)}'
   if (s.motion === 'shimmer') {
-    // Stepped, so each group repaints about once a second and rests in between.
-    css += `@keyframes s{50%{opacity:.12}}.s{animation:s ${(9 * rate).toFixed(1)}s steps(5) infinite}.s2{animation-delay:-${(3 * rate).toFixed(1)}s}.s3{animation-delay:-${(6 * rate).toFixed(1)}s}`
+    // Ten steps to a cycle, and delays of whole steps: the groups all repaint together, about once a second.
+    css += `@keyframes s{50%{opacity:.12}}.s{animation:s ${(9 * rate).toFixed(2)}s steps(5) infinite}.s2{animation-delay:-${(2.7 * rate).toFixed(2)}s}.s3{animation-delay:-${(5.4 * rate).toFixed(2)}s}`
   }
   if (s.motion === 'drift') {
-    css += `@keyframes d{to{transform:translate(-2%,-1.2%) scale(1.045)}}.m{animation:d ${(48 * rate).toFixed(1)}s ease-in-out infinite alternate}`
+    // Two steps a second, each a third of a pixel: it looks continuous and leaves the screen alone in between.
+    css += `@keyframes d{from{transform:scale(1.045)}to{transform:translate(-2%,-1.2%) scale(1.045)}}.m{animation:d ${(48 * rate).toFixed(1)}s steps(96) infinite alternate}`
   }
   const count = source.frames.length
   if (s.motion === 'play' && count > 1) {
@@ -399,7 +400,8 @@ function motionCss(source: Source, o: RenderOptions): string {
 }
 
 /** Draws a source as one self-contained SVG, thinning it until it fits the budget. */
-export function renderSvg(source: Source, options: RenderOptions): string {
+export function renderSvg(original: Source, options: RenderOptions): string {
+  let source = original
   let columns = options.columns
   let inks = 14
   for (;;) {
@@ -411,6 +413,11 @@ export function renderSvg(source: Source, options: RenderOptions): string {
       : ''
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols * CELL_W} ${rows * CELL_H}" preserveAspectRatio="xMidYMid slice"><style>text{font:16.6px ${FONT};white-space:pre}${both}${parts.map(p => p.css).join('')}${motionCss(source, options)}</style>${parts.map(p => p.body).join('')}</svg>`
     if (svg.length <= options.budget || cols <= 24) return svg
+    // A busy clip keeps a readable grid by giving up frames first.
+    if (options.settings.motion === 'play' && !options.isStill && source.frames.length > 6 && cols * Math.sqrt(options.budget / svg.length) < 80) {
+      source = { ...source, frames: source.frames.filter((_, i) => i % 2 === 0) }
+      continue
+    }
     // Length grows with area: step straight to the size that should fit.
     columns = Math.max(24, cols * Math.min(0.95, Math.sqrt(options.budget / svg.length)))
     inks = Math.max(6, inks - 2)

@@ -17,7 +17,7 @@ function machine(on: On, { stored, programs = {}, isDrawn = true }: {
   programs?: Record<string, (argv: readonly string[]) => { exitCode?: number; stdout?: string; stderr?: string } | undefined>
   isDrawn?: boolean
 } = {}) {
-  const files = new Map<string, Uint8Array>([['/pics/My cat_01.png', bytesOf(PNG)], ['/pics/loop.gif', bytesOf(GIF)], ['/pics/film.mp4', text('....ftypisom')]])
+  const files = new Map<string, Uint8Array>([['/pics/My cat_01.png', bytesOf(PNG)], ['/pics/shot %d [0].jpg', text('jpeg')], ['/pics/loop.gif', bytesOf(GIF)], ['/pics/film.mp4', text('....ftypisom')]])
   const seen = { toasts: [] as string[], themes: [] as unknown[], open: new Set<string>(), opened: [] as Record<string, unknown>[] }
   const own = (path: string) => {
     if (path.endsWith('/library/catalogue.json')) return text(JSON.stringify(LIBRARY))
@@ -52,6 +52,10 @@ function machine(on: On, { stored, programs = {}, isDrawn = true }: {
   })
   on('fs.write', (_, e) => {
     files.set(e.path, e.base64 === undefined ? text(e.text) : bytesOf(e.base64))
+    return { value: undefined }
+  })
+  on('fs.copy', (_, e) => {
+    files.set(e.to, need(e.from))
     return { value: undefined }
   })
   on('fs.remove', (_, e) => {
@@ -232,11 +236,12 @@ test('the library searches, filters, sorts and says when nothing is found', asyn
   const cards = async () => (await ui.findAll({ type: 'Button', key: undefined })).map(one => one.key).filter(key => key?.startsWith('open-'))
   expect(await cards()).toEqual(['open-wave', 'open-nebula', 'open-broken'])
   expect(await ui.find({ text: /could not be read/ })).toBeDefined()
-  await ui.input({ key: 'search', text: 'senor space', kind: 'change' })
+  await ui.input({ key: 'search-0', text: 'senor space', kind: 'change' })
   expect(await cards()).toEqual(['open-nebula'])
-  await ui.input({ key: 'search', text: 'zzz' })
+  await ui.input({ key: 'search-0', text: 'zzz' })
   expect(await ui.find({ text: /Nothing matches/ })).toBeDefined()
   await ui.press({ key: 'clear-search' })
+  expect((await ui.find({ key: 'search-1' }))?.props.value).toBe('')
   await ui.press({ key: 'nav-Space' })
   await ui.select({ key: 'sort', value: 'title' })
   expect(await cards()).toEqual(['open-broken', 'open-nebula'])
@@ -310,6 +315,25 @@ test('a video goes through ffmpeg from the system file dialog, its path never re
   expect(world.prefs().imports[0]).toMatchObject({ title: 'Film', frames: 2, durationMs: 2000 })
   expect(seen.at(-1)).toContain('file:/pics/film.mp4')
   expect([...world.files.keys()].some(path => path.endsWith('.tmp'))).toBe(false)
+  await ui.unmount()
+})
+
+test('a name ffmpeg would read as a pattern is read under another one', async ($, on) => {
+  let input = ''
+  const { files, prefs } = machine(on, {
+    programs: { ffmpeg: argv => {
+      if (argv.includes('-i')) input = argv[argv.indexOf('-i') + 1]!
+      if (argv.at(-1)?.startsWith('file:/data')) files.set(argv.at(-1)!.slice(5), new Uint8Array([...text('P6\n1 1\n255\n'), 1, 2, 3]))
+      return {}
+    } },
+  })
+  await start($)
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  await ui.press({ key: 'add' })
+  await ui.input({ key: 'path', text: '/pics/shot %d [0].jpg' })
+  expect(input).toMatch(/^file:\/data\/art\/own-\w+\.src$/)
+  expect(prefs().imports[0]?.title).toBe('Shot %d [0]')
+  expect([...files.keys()].some(path => path.endsWith('.src'))).toBe(false)
   await ui.unmount()
 })
 

@@ -61,7 +61,7 @@ export async function sidebar($: EngineInterface, e: PaneInput) {
               <Text size="heading" weight="semibold">{active.title}</Text>
               <Text dimColor size="footnote">{active.artist}</Text>
             </Box>
-            <Box gap={1}>
+            <Box gap={1} alignItems="center" flexShrink={0}>
               {heart($, e, prefs, active)}
               <Button key="remove" label="Remove" onPress={() => attempt($, () => removeWallpaper($))} />
             </Box>

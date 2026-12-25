@@ -82,7 +82,7 @@ export const register: Register = on => {
     // The cell takes no room; the button floats from it to the pane's top right corner.
     return (
       <Box width={0}>
-        <Box position="absolute" anchor="above" bottom={floatRows - 2} right={1 - maxColumns}>{button}</Box>
+        <Box position="absolute" anchor="above" bottom={floatRows - 3} right={1 - maxColumns}>{button}</Box>
       </Box>
     )
   })

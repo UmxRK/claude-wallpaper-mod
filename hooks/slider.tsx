@@ -45,8 +45,10 @@ const Slider: ClientModule<Props, State> = (props, surface) => {
         <Box width="100%" height={0.25} backgroundColor="promptBorder">
           <Box width={`${Math.round(share * 100)}%`} height={0.25} backgroundColor="claude" />
         </Box>
-        <Box position="absolute" top={0} left={share * (width - 1)}>
-          <Text color="claude" hover={{ bold: true }}>●</Text>
+        <Box position="absolute" top={0} left={0} width={`${Math.round(share * 100)}%`} height={1}>
+          <Box position="absolute" top={0} right={share - 1}>
+            <Text color="claude">●</Text>
+          </Box>
         </Box>
       </Box>
     </Box>

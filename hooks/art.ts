@@ -184,10 +184,11 @@ async function drawPreview($: EngineInterface, wallpaper: Wallpaper, prefs: Pref
   // A page of cards should not evict the picture being tuned.
   if (isCard && before) held = before
   const svg = renderSvg(source, {
-    settings: { ...paced(settingsOf(wallpaper, prefs), prefs), calm: 0 },
-    columns: isCard ? 52 : 92,
-    budget: isCard ? 18_000 : 60_000,
-    schemes: schemesOf(prefs),
+    settings: { ...paced(settingsOf(wallpaper, prefs), prefs), calm: 0, ...(isCard ? { opacity: 100 } : {}) },
+    columns: isCard ? 88 : 116,
+    budget: isCard ? 36_000 : 100_000,
+    // One scheme on a card, dark unless the person chose light: it buys twice the detail for the size.
+    schemes: isCard ? schemesOf(prefs).slice(0, 1) : schemesOf(prefs),
     isStill: isCard,
   })
   return { svg: svg.replace('<svg ', isCard ? '<svg width="480" height="300" ' : '<svg width="880" height="550" ') }

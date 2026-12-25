@@ -91,6 +91,8 @@ export type View = {
   group: 'look' | 'colour' | 'characters' | 'layout' | 'motion'
   selected: string | null
   query: string
+  /** What the search field starts from. Drawing `query` back while someone types would undo their last letters. */
+  searchField: { id: number; text: string }
   page: number
   confirm: string | null
   import: ImportState
