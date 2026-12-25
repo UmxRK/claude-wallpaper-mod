@@ -22,7 +22,8 @@ export const register: Register = on => {
     })
     const prefs = await loadPrefs($)
     // An import that was running ended with the module that ran it.
-    await setView($, { import: { phase: 'idle', message: '' } })
+    const isCloud = (await $.env.get('CLAUDE_CODE_REMOTE')) === 'true'
+    await setView($, { import: { phase: 'idle', message: '' }, hasClients: !isCloud })
     if (prefs.active !== null) await showTheme($, prefs)
     if (!prefs.hasWelcomed && e.isInteractive) {
       $.ui.toast('Wallpapers are ready. Press ◢◣ Wallpaper, or type /wallpaper.')
@@ -70,9 +71,28 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // The app could not run the button or a slider: draw plain controls from now on.
+  on('ui.fault', async ($, e, next) => {
+    $.ui.log(`${e.element} failed to ${e.phase}: ${e.reason}`, { to: 'debug' })
+    await setView($, { hasClients: false })
+    return next(e)
+  })
+
+  // Beside the prompt no plain Button may be drawn, so without live elements it stands above the prompt.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const { launcher } = (await readPrefs($)).appearance
+    if (e.surface !== 'desktop' || launcher === 'hidden' || e.props.hasSurvey || (await readView($)).hasClients) return next(e)
+    const { Box, Button } = $.ui.resolve(e)
+    return (
+      <Box justifyContent="flex-end">
+        <Button key="launcher" plain label="◢◣ Wallpaper" onPress={() => attempt($, () => toggleSidebar($))} />
+      </Box>
+    )
+  })
+
   on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
     const { launcher } = (await readPrefs($)).appearance
-    if (e.surface !== 'desktop' || launcher === 'hidden') return next(e)
+    if (e.surface !== 'desktop' || launcher === 'hidden' || !(await readView($)).hasClients) return next(e)
     const { Box, Client } = $.ui.resolve(e)
     const { floatColumns, floatRows, maxColumns } = e.props
     const isCompact = floatColumns < 90

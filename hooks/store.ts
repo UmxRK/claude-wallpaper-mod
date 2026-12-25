@@ -29,10 +29,11 @@ export const EMPTY_VIEW: View = {
   confirm: null,
   import: { phase: 'idle', message: '' },
   notice: null,
+  hasClients: true,
 }
 
 const prefsAtom = atom({ plugin: 'wallpaper', key: 'prefs' } as const, EMPTY_PREFS, { shape: 'prefs-1' })
-const viewAtom = atom({ plugin: 'wallpaper', key: 'view' } as const, EMPTY_VIEW, { shape: 'view-2' })
+const viewAtom = atom({ plugin: 'wallpaper', key: 'view' } as const, EMPTY_VIEW, { shape: 'view-3' })
 
 const strings = (value: unknown) => (Array.isArray(value) ? value.filter(one => typeof one === 'string') : [])
 const isRecord = (value: unknown): value is Record<string, unknown> =>

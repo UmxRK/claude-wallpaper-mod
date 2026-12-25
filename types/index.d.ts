@@ -98,6 +98,8 @@ export type View = {
   import: ImportState
   /** Why no surface draws the backdrop, when none does. */
   notice: string | null
+  /** Whether the app runs this mod's own live elements. A cloud session's page runs none. */
+  hasClients: boolean
 }
 
 declare module 'claude-code' {

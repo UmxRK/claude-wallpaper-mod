@@ -31,9 +31,9 @@ export function parseSliderKey(key: string) {
   return kind === 'set' && scope && field ? { scope, field } : undefined
 }
 
-/** A slider where the surface has one, and two buttons where it does not. */
-function rangeRow($: EngineInterface, e: PaneInput, scope: string, field: string, range: Range, value: number, set: (value: number) => void) {
-  if (e.surface === 'desktop') {
+/** A slider where the app can run one, and two buttons where it cannot. */
+function rangeRow($: EngineInterface, e: PaneInput, hasClients: boolean, scope: string, field: string, range: Range, value: number, set: (value: number) => void) {
+  if (e.surface === 'desktop' && hasClients) {
     const { Client } = $.ui.resolve(e)
     return <Client key={sliderKey(scope, field)} module="./slider.tsx" props={{ ...range, value }} width="100%" height={2} />
   }
@@ -97,7 +97,7 @@ export function customise($: EngineInterface, e: PaneInput, wallpaper: Wallpaper
   const now = settingsOf(wallpaper, prefs)
   const set = (change: Partial<WallpaperSettings>) => void attempt($, () => tweak($, id, change))
   const range = (field: keyof typeof RANGES) =>
-    rangeRow($, e, id, field, RANGES[field], now[field], value => set({ [field]: value }))
+    rangeRow($, e, view.hasClients, id, field, RANGES[field], now[field], value => set({ [field]: value }))
   const choice = (field: keyof typeof CHOICES, label: string, options: Choice[] = CHOICES[field]) =>
     choiceRow(ui, field, label, options, now[field], value => set({ [field]: value }))
   const ink = (field: 'colorA' | 'colorB', label: string) =>
@@ -220,7 +220,7 @@ export function appearancePanel($: EngineInterface, e: PaneInput, prefs: Prefs, 
   const { appearance } = prefs
   const set = (change: Partial<Appearance>) => void attempt($, () => setAppearance($, change))
   const range = (field: keyof typeof APPEARANCE_RANGES) =>
-    rangeRow($, e, 'appearance', field, APPEARANCE_RANGES[field], appearance[field], value => set({ [field]: value }))
+    rangeRow($, e, view.hasClients, 'appearance', field, APPEARANCE_RANGES[field], appearance[field], value => set({ [field]: value }))
   const choice = (field: keyof typeof APPEARANCE_CHOICES, label: string) =>
     choiceRow(ui, `appearance-${field}`, label, APPEARANCE_CHOICES[field], appearance[field], value => set({ [field]: value }))
   const toggle = (field: 'isFrosted' | 'isFading', label: string) =>

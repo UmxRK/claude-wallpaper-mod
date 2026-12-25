@@ -55,6 +55,7 @@ Conversion runs on the machine the session runs on, and nothing is uploaded. A c
 ## Limits
 
 - **The button is not in the app's title-bar toolbar.** The mod API has no slot there, so it floats at the top right of the chat pane, the closest place it offers.
+- **Cloud sessions run no live elements.** There the button stands just above the message box, and settings use − and + instead of sliders. Settings and imported wallpapers last as long as that session's machine.
 - **The app draws the frames.** It owns the opening animation of the sidebar and the exact size of the library window.
 - Wallpapers show in the desktop and mobile apps. In the terminal and VS Code the sidebar and settings work, but nothing is drawn behind the chat.
 - With *Light or dark* on *Follow the app*, a scene carries both versions and is drawn on a coarser grid. Choosing one gives finer art.

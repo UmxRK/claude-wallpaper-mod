@@ -12,10 +12,11 @@ const entry = (id: string, title: string, category: string): LibraryEntry => ({
 const LIBRARY = [entry('wave', 'The Great Wave', 'Landscapes'), entry('nebula', 'Señor Nebula', 'Space'), entry('broken', 'Broken', 'Space')]
 
 /** A machine beneath the mod: files, programs, the app's theme and panes, all in memory. */
-function machine(on: On, { stored, programs = {}, isDrawn = true }: {
+function machine(on: On, { stored, programs = {}, isDrawn = true, env = {} }: {
   stored?: Partial<Prefs>
   programs?: Record<string, (argv: readonly string[]) => { exitCode?: number; stdout?: string; stderr?: string } | undefined>
   isDrawn?: boolean
+  env?: Record<string, string>
 } = {}) {
   const files = new Map<string, Uint8Array>([['/pics/My cat_01.png', bytesOf(PNG)], ['/pics/shot %d [0].jpg', text('jpeg')], ['/pics/loop.gif', bytesOf(GIF)], ['/pics/film.mp4', text('....ftypisom')]])
   const seen = { toasts: [] as string[], themes: [] as unknown[], open: new Set<string>(), opened: [] as Record<string, unknown>[] }
@@ -38,7 +39,7 @@ function machine(on: On, { stored, programs = {}, isDrawn = true }: {
     kept = { value: e.value, version: kept.version + 1 }
     return { value: { isSet: true, version: kept.version } }
   })
-  mock.env(on, { HOME: '/home/me' })
+  mock.env(on, { HOME: '/home/me', ...env })
   on('session.info', () => ({ value: { transcriptPath: '/t', platform: 'linux' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.register', () => ({ value: { command: 'wallpaper' } }))
@@ -383,6 +384,22 @@ test('the button opens the sidebar and closes it again', async ($, on) => {
   expect([...open]).toEqual(['wallpaper'])
   await ui.pointer({ type: 'down', x: 2, y: 1, button: 'left' })
   expect([...open]).toEqual([])
+  await ui.unmount()
+})
+
+test('a cloud session gets a plain button and plain steps, never an element its page cannot run', async ($, on) => {
+  const { open, prefs } = machine(on, { stored: { active: 'wave' }, env: { CLAUDE_CODE_REMOTE: 'true' } })
+  await start($)
+  const band = await $.ui.mount({
+    plugin: 'wallpaper', component: 'AbovePrompt', requestId: 'band', surface: 'desktop',
+    props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+  } as const)
+  await band.press({ key: 'launcher' })
+  expect([...open]).toEqual(['wallpaper'])
+  const ui = await $.ui.mount({ ...SIDEBAR, surface: 'desktop' })
+  await ui.press({ key: 'opacity-more' })
+  expect(prefs().tweaks.wave).toEqual({ opacity: 85 })
+  await band.unmount()
   await ui.unmount()
 })
 
