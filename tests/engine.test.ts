@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { bare, withButton } from '../hooks/corner'
-import { decode, sniff } from '../hooks/engine/decode'
+import { decode, sniff, shrink } from '../hooks/engine/decode'
 import { GLYPHS, renderSvg } from '../hooks/engine/render'
 import type { RenderOptions, Source } from '../hooks/engine/render'
 import { DEFAULT_WALLPAPER, RANGES, cleanGlyphs, wallpaperSettings } from '../hooks/settings'
@@ -158,4 +158,11 @@ test('a pasted path is understood', () => {
   expect(cleanPath('file:///tmp/a%20b.gif', undefined, 'macos')).toBe('/tmp/a b.gif')
   expect(cleanPath('file:///C:/a%20b.gif', undefined, 'windows')).toBe('C:/a b.gif')
   expect(cleanPath('C:\\Users\\me\\a.gif', undefined, 'windows')).toBe('C:\\Users\\me\\a.gif')
+})
+
+test('a long, tall clip still fits the 4 MiB the app writes to a file', () => {
+  const small = shrink({ width: 320, height: 568, rgb: new Uint8Array(320 * 568 * 3) }, 16)
+  expect(small.rgb.length * 16 <= 4 * 1024 * 1024).toBe(true)
+  expect(Math.abs(small.width / small.height - 320 / 568) < 0.01).toBe(true)
+  expect(shrink({ width: 480, height: 300, rgb: new Uint8Array(480 * 300 * 3) }, 1).width).toBe(480)
 })

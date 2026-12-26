@@ -269,7 +269,7 @@ export function decodeGif(file: Uint8Array): Source {
         canvas[to + 2] = colors[color * 3 + 2] ?? 0
       }
     }
-    if (kept.has(index)) frames.push(shrink({ width, height, rgb: canvas }))
+    if (kept.has(index)) frames.push(shrink({ width, height, rgb: canvas }, kept.size))
     if (saved) canvas.set(saved)
     if (picture.disposal === 2) {
       for (let y = top; y < Math.min(height, top + h); y++) canvas.fill(0, (y * width + left) * 3, (y * width + Math.min(width, left + w)) * 3)
@@ -369,9 +369,13 @@ export function decodePpm(file: Uint8Array): Bitmap[] {
   return frames
 }
 
-/** Averages a bitmap down to the size wallpapers are kept at. */
-export function shrink(source: Bitmap): Bitmap {
-  const ratio = Math.max(1, source.width / STORED_WIDTH, source.height / (STORED_WIDTH * 2))
+/** The app writes at most 4 MiB a file; the rest is room for rounding. */
+const MAX_STORED = 4_000_000
+
+/** Averages a bitmap down to the size wallpapers are kept at, `count` of them to a file. */
+export function shrink(source: Bitmap, count: number): Bitmap {
+  const bytes = source.width * source.height * 3 * count
+  const ratio = Math.max(1, source.width / STORED_WIDTH, source.height / (STORED_WIDTH * 2), Math.sqrt(bytes / MAX_STORED))
   const width = Math.max(1, Math.round(source.width / ratio))
   const height = Math.max(1, Math.round(source.height / ratio))
   if (ratio === 1) return { ...source, rgb: source.rgb.slice() }
@@ -413,6 +417,6 @@ export function decode(file: Uint8Array): Source {
   if (kind === 'gif') return decodeGif(file)
   if (kind === 'other') throw new Error('This format needs ffmpeg.')
   const bitmaps = kind === 'png' ? [decodePng(file)] : decodePpm(file)
-  const small = bitmaps.map(shrink)
+  const small = bitmaps.map(one => shrink(one, bitmaps.length))
   return { width: small[0]!.width, height: small[0]!.height, frames: small.map(one => one.rgb), durationMs: 0 }
 }
